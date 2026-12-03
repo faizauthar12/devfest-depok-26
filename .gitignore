@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+.svelte-kit/
+build/
+bin/
+.env*
+!.env.example
+*.tfstate*
+.terraform/
+terraform.tfvars
+playwright-report/
+test-results/
