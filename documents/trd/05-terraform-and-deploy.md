@@ -29,6 +29,7 @@ None. New feature; nothing exists on `master`.
 | F11 | `force_destroy = true` on the bucket and `deletion_protection = false` on Firestore make `terraform destroy` finish in one run. | FR-5 |
 | F12 | Every resource carries a `#` comment saying why it exists and which code depends on it. | FR-2 |
 | F13 | `*.tfvars` is gitignored; each env file is un-ignored with `!<env>.tfvars`. No secrets in tfvars or state. | FR-2 |
+| F14 | The frontend builds with `adapter-static` and an SPA fallback, because nginx serves files and no Node server runs. `frontend/package.json` uses `adapter-auto` today. | FR-2 |
 | N1 | Apply, secrets, build and sign-in click fit in 15 minutes. | NFR-1 |
 
 ## 4. Design

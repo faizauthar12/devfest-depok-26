@@ -18,8 +18,8 @@ None. New feature; nothing exists on `master`.
 |---|---|---|
 | F1 | `POST /api/looks` takes the snapshot JPEG, `styleId` and the analysis. It checks consent and the catalog id. | FR-1 |
 | F2 | The first analyse or save records `consentAt`. A call without prior consent is a 403001. | FR-1 |
-| F3 | `POST /api/looks/{id}/render` sends the plain camera frame and the style text to the image model. Default `gemini-3.1-flash-lite-image`; env `IMAGE_MODEL` changes it. | FR-2 |
-| F4 | The render counter is a transaction on `users/{uid}.renders`. At 3 it returns 429002. | FR-3 |
+| F3 | `POST /api/looks/{id}/render` sends the plain camera frame and the style text to the image model. Default `gemini-3.1-flash-lite-image`; env `IMAGE_MODEL` changes it. The image is read from the response part's `InlineData`; a response with no inline part counts as a refusal. | FR-2 |
+| F4 | The render counter is a Firestore transaction (`RunTransaction` in `cloud.google.com/go/firestore`; the Admin SDK only hands out that client) on `users/{uid}.renders`. At 3 it returns 429002. | FR-3 |
 | F5 | The counter is taken before the model call. A failed or refused call gives it back and the UI says "Render failed, live preview still works". | FR-4 |
 | F6 | The render is stored as `render.jpg` and `hasRender` is set. A look has at most one render. | FR-5 |
 | F7 | Delete does not reset `renders`. | FR-3 |
@@ -90,7 +90,7 @@ A render is the user's own frame sent to the Gemini API on a tap. Objects are pr
 
 ## 8. Verification
 
-Nothing has run yet; every check below is planned.
+Nothing has run yet; every check below is planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; go-genai's own examples still name `gemini-2.5-flash-image`, which Google lists as retiring on 2027-03-15.
 
 - `go test ./...` with a fake store and fake model: three renders pass, the fourth is 429002, a failed call restores the count, two goroutines at count 2 allow one.
 - One real render on the Gemini API before `final` is tagged.

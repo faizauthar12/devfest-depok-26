@@ -17,13 +17,13 @@ None. New feature; nothing exists on `master`.
 | ID | Requirement | PRD |
 |---|---|---|
 | F1 | `getUserMedia` opens the front camera, 720p ideal, on HTTPS only. | FR-1 |
-| F2 | MediaPipe Face Landmarker in `VIDEO` mode returns 478 landmarks per frame. | FR-3 |
-| F3 | MediaPipe Hair Segmenter returns a hair mask at most every 3rd frame; the compositor reuses the last mask between runs. | FR-4 |
+| F2 | MediaPipe Face Landmarker runs in `VIDEO` mode with `numFaces: 1`, which turns on temporal smoothing. `detectForVideo(frame, timestampMs)` takes a rising timestamp and returns 478 landmarks. | FR-3 |
+| F3 | MediaPipe `ImageSegmenter` with `hair_segmenter.tflite` runs in `VIDEO` mode with `outputCategoryMask: true` (0 background, 1 hair). `segmentForVideo` hands the mask to a callback, at most every 3rd frame; the compositor reuses the last mask between runs. | FR-4 |
 | F4 | A style is an SVG with named anchors (`forehead`, `leftTemple`, `rightTemple`, `crown`) stored in the catalog. The canvas maps them to landmarks by scale, rotation and translation. | FR-2, FR-3 |
 | F5 | The user's hair pixels are painted over with the nearby skin or background colour before the style draws. A toggle turns this off. | FR-4 |
 | F6 | `measure()` returns face width to height, jaw to cheek width, and forehead height to face height. The last is `null` when no hair edge is found. | FR-1 |
 | F7 | The segmenter uses the CPU delegate on iOS Safari. | NFR-1 |
-| F8 | Model files and the WASM runtime are served by the web container, not a CDN. | NFR-2 |
+| F8 | Model files and the WASM runtime are served by the web container, not a CDN. `FilesetResolver.forVisionTasks` points at the local WASM folder. | NFR-2 |
 | N1 | Frame work stays under 40 ms on a mid-range phone. If it does not, mask runs drop to every 6th frame. | NFR-1 |
 | N2 | No frame, landmark or mask leaves the browser. Only an explicit snapshot does. | FR-1 |
 
@@ -75,7 +75,7 @@ Frames, landmarks and masks never leave the browser. `snapshot()` runs only on a
 
 ## 8. Verification
 
-Nothing has run yet; every check below is planned.
+Nothing has run yet; every check below is planned. Option names and call shapes were read in the MediaPipe docs through Context7 on 2026-12-04; no code was executed.
 
 - `bun run test:unit`: `measure()` on a fixed landmark fixture returns known ratios.
 - `bun run check` has no errors.
@@ -86,4 +86,5 @@ Nothing has run yet; every check below is planned.
 | # | Item | Who decides | Status |
 |---|---|---|---|
 | 1 | Not built. Which two phones are the reference devices? | Presenter | open |
+| 3 | The face landmarker `.task` download URL is not checked yet. The hair model URL is `storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite`. | Presenter | open |
 | 2 | Anchor points per style are drawn by hand; is a small editor worth it? Planned: no. | Presenter | open |

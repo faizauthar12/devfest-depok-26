@@ -95,3 +95,4 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 |---|---|---|---|
 | Q1 | Is flat SVG quality good enough from the back row? Check at rehearsal. | Presenter | open |
 | Q2 | Which two phones are the reference devices? | Presenter | open |
+| Q3 | UI direction is not set: app name, logo, palette, typeface and the three dials (energy, rhythm, motion). Until `frontend/DESIGN.md` exists, any screen is a draft without direction. | Presenter | open |

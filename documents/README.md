@@ -8,5 +8,6 @@ One-hour hands-on demo. The browser camera shows a live hairstyle filter. Gemma 
 |---|---|
 | [prd/](prd/README.md) | What it does, for whom, and why. |
 | [trd/](trd/README.md) | How it is built, interfaces, invariants. |
+| [templates/](templates/README.md) | PRD and TRD templates plus the agent guide. |
 
 Sources checked 2026-12-04: Gemma 4 on the Gemini API (`gemma-4-26b-a4b-it`, `gemma-4-31b-it`; image and text in, text out), `gemini-3.1-flash-lite-image`, MediaPipe Face Landmarker and Hair Segmenter.

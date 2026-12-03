@@ -17,7 +17,7 @@ None. New feature; nothing exists on `master`.
 | ID | Requirement | PRD |
 |---|---|---|
 | F1 | The browser signs in with Firebase Google sign-in and sends the ID token as `Authorization: Bearer`. | FR-1 |
-| F2 | The API verifies the token on every route except `authPublic` ones: `GET /healthz`, `GET /api/catalog`. | FR-1 |
+| F2 | The API verifies the token on every route except `authPublic` ones: `GET /healthz`, `GET /api/catalog`. It builds `firebase.NewApp` with the project id and application default credentials, then calls `VerifyIDToken`. It skips `VerifyIDTokenAndCheckRevoked`, which adds a user lookup per call, so a disabled user keeps access until the token expires. | FR-1 |
 | F3 | `uid` comes only from the verified token, never from the body or path. | FR-2 |
 | F4 | Every read and write passes `uid` from the principal down to the repository. A query without it is a bug. | FR-2 |
 | F5 | Firestore: `users/{uid}` and `users/{uid}/looks/{id}`. GCS: `looks/{uid}/{id}/snapshot.jpg` and `render.jpg`. | FR-2 |
@@ -102,7 +102,7 @@ Default deny and fail closed. The uid scope is a trust boundary: no repository m
 
 ## 8. Verification
 
-Nothing has run yet; every check below is planned.
+Nothing has run yet; every check below is planned. Firebase Admin calls were read in its docs through Context7 on 2026-12-04; no code was executed.
 
 - `go vet ./...` and `go test ./...`.
 - `api_routing_test.go` asserts `registeredRoutes`; `auth_guard_test.go` rejects a missing, bad or expired token.

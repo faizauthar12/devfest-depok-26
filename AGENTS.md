@@ -37,6 +37,7 @@ Rules below come from `thispatchable`, the telemetry backend, `themis` and `thip
 
 ## Documents and changelog
 
+- Before writing a PRD or TRD, read `documents/templates/README.md` and `AGENT-GUIDE.md`, then copy the template. The shape is merged from `thispatchable`, the telemetry backend and SayaKaya.
 - Document integrity: change an endpoint, quota, status rule or deploy step, and update the matching TRD and PRD in the same commit. Paragraphs stay under 300 characters.
 - Changelog: add an entry to `CHANGELOG.md` in the same commit when another engineer must notice a change. Newest first under `## YYYY-MM-DD HH:MM (GMT+7)`. Keep a Changelog types, `**Breaking:**` inside its type, `Area:` prefix, each paragraph under 300 characters. Skip internal refactors.
 

@@ -20,8 +20,8 @@ None. New feature; nothing exists on `master`.
 | F2 | The JPEG magic bytes are checked. A body over 1 MB is refused before it is read in full. | FR-2 |
 | F3 | Measurement ratios are range-checked. Out of range is a 400. | FR-2 |
 | F4 | The prompt lists only catalog styles allowed by the filter: id, name, suited face shapes and hair types. | FR-3 |
-| F5 | The model is `gemma-4-26b-a4b-it` by default. Env `GEMMA_MODEL` changes it. | FR-4 |
-| F6 | The prompt asks for JSON only. The service parses it, checks every enum and drops style ids not in the filtered catalog. | FR-4, FR-5 |
+| F5 | The model is `gemma-4-26b-a4b-it` by default. Env `GEMMA_MODEL` changes it. The client is `google.golang.org/genai` with `BackendGeminiAPI` and the key from the secret env var. The older `github.com/google/generative-ai-go` is deprecated and not used. | FR-4 |
+| F6 | The prompt asks for JSON only and sets `ResponseMIMEType: application/json`; `ResponseSchema` is added only if `gemma-4-*` accepts it. The service parses the text, checks every enum and drops style ids not in the filtered catalog. | FR-4, FR-5 |
 | F7 | Zero valid picks or unparseable output triggers one retry. A second failure is a 502. | FR-5 |
 | F8 | At most 3 picks return, ranked, each with a reason of 200 characters or less. | FR-4 |
 | F9 | One call per user per 5 seconds, held in memory. A call inside the window is a 429. | FR-6 |
@@ -94,7 +94,7 @@ The prompt never asks for gender, age or ethnicity. The image is sent to the Gem
 
 ## 8. Verification
 
-Nothing has run yet; every check below is planned.
+Nothing has run yet; every check below is planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; no code was executed.
 
 - `go test ./...` with a fake Gemini client: unknown ids dropped, bad enums rejected, picks capped at 3, retry happens once.
 - Route table test (TRD-03) lists `/api/analyze` as `authUser`.
