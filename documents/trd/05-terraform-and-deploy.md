@@ -6,7 +6,7 @@ Source: PRD `../prd/05-workshop-self-deploy.md`
 
 ## 1. Purpose and scope
 
-How an empty GCP project becomes a running stack. Follows `thipostable/terraform`. Out of scope: application behavior.
+How an empty GCP project becomes a running stack. Terraform is split one file per GCP service. Out of scope: application behavior.
 
 ## 2. How it works today
 
@@ -61,12 +61,12 @@ Order matters:
 
 Key decisions:
 
-- **Cloud Build owns the release.** Same split as `thispatchable`: Terraform owns what does not change per release.
+- **Cloud Build owns the release.** Terraform owns what does not change per release.
 - **API deploys first, web second.** `cloudbuild.yaml` reads the API URL and passes it to nginx, so Terraform needs no URL.
 - **Firebase config through substitutions.** The web config is public; `terraform output` feeds it into the build.
 - **Build in each project.** Quotas are per project, so 100 builds do not collide.
-- **Local state.** Cloud Shell disk is enough for a workshop. This deviates from the GCS backend used by `thipostable`.
-- **Runtime sizing** follows `thispatchable`: 1 CPU, 512Mi, concurrency 20, request timeout 60 seconds.
+- **Local state.** Cloud Shell disk is enough for a workshop. A GCS backend with a workspace per environment is the upgrade.
+- **Runtime sizing** is 1 CPU, 512Mi, concurrency 20, request timeout 60 seconds.
 
 ## 5. Interfaces
 

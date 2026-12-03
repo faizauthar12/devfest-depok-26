@@ -2,16 +2,14 @@
 
 Hairstyle try-on workshop. Svelte frontend, Go backend, Terraform, all on GCP. Design lives in `documents/`. `master` is documents plus scaffold; `final` is the product.
 
-Rules below come from `thispatchable`, the telemetry backend, `themis` and `thipostable/terraform`. Where those repos disagree, the choice is noted.
-
 ## Backend rules
 
 - Layering: `api` calls `services`; `services` call `repositories` and `utils`. Lower layers never import upper ones.
 - Service discipline: `NewXService` returns `IXService`; the struct is unexported. Each repository is its own constructor parameter named `<collection>Repository`.
-  A service that needs transactions takes `repositories.ITransactionRunner` as `tx`. This is the `thispatchable` rule; `themis` still deviates.
+  A service that needs transactions takes `repositories.ITransactionRunner` as `tx`.
 - Models: one file per collection in `internal/models/`. DTOs go in `internal/requests` and `internal/responses`.
 - Errors: `apperr.NewError(code, msg, origin)`; the HTTP status is the code's leading digits. A repository maps `ErrNoRows` to `ErrNotFound`. Never return a raw driver error. 5xx bodies read "Something Went Wrong".
-- Success bodies are flat JSON through `RespondOK`; lists use a paginated response. No `{message, data}` envelope (`themis` rule).
+- Success bodies are flat JSON through `RespondOK`; lists use a paginated response. No `{message, data}` envelope.
 - Log at the boundary that decides the response (`RespondError`), not at every layer. Use `log/slog`. Never log tokens, API keys or image bytes.
 - Routes live in `registeredRoutes` with an explicit auth class (`authPublic`, `authUser`). Extend the routing test. Add swagger annotations and run `go generate ./cmd`.
 - Scope every read and write by the verified `uid`. A query without it leaks across users.
@@ -32,12 +30,12 @@ Rules below come from `thispatchable`, the telemetry backend, `themis` and `thip
 - Variables have `description`, `type`, `default`, `validation` in that order. Booleans are positive (`enable_x`), with `count = var.enable_x ? 1 : 0`.
 - Every resource has a `#` comment: why it exists and which code depends on it.
 - No secrets in tfvars or state. `*.tfvars` is gitignored; un-ignore each env file with `!<env>.tfvars`.
-- State is local here, unlike the GCS backend in `thipostable/terraform`; see TRD-05.
+- State is local; see TRD-05 for the upgrade to a GCS backend.
 - Run `terraform fmt -check -recursive && terraform validate`. Do not `apply` unless asked.
 
 ## Documents and changelog
 
-- Before writing a PRD or TRD, read `documents/templates/README.md` and `AGENT-GUIDE.md`, then copy the template. The shape is merged from `thispatchable`, the telemetry backend and SayaKaya.
+- Before writing a PRD or TRD, read `documents/templates/README.md` and `AGENT-GUIDE.md`, then copy the template.
 - Document integrity: change an endpoint, quota, status rule or deploy step, and update the matching TRD and PRD in the same commit. Paragraphs stay under 300 characters.
 - Changelog: add an entry to `CHANGELOG.md` in the same commit when another engineer must notice a change. Newest first under `## YYYY-MM-DD HH:MM (GMT+7)`. Keep a Changelog types, `**Breaking:**` inside its type, `Area:` prefix, each paragraph under 300 characters. Skip internal refactors.
 

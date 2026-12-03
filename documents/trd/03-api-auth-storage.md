@@ -44,7 +44,7 @@ flowchart LR
     U --> GCS[(GCS)]
 ```
 
-Layers follow `thispatchable`. `api` calls `services`; `services` call `repositories` and `utils`; the lower layers never import the upper.
+Layering: `api` calls `services`; `services` call `repositories` and `utils`; the lower layers never import the upper.
 
 | Layer | Path | Owns |
 |---|---|---|
