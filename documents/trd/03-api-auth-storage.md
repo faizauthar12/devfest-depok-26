@@ -1,79 +1,107 @@
-# TRD-03: API, Firebase auth, Firestore, GCS
+# TRD-03: API, auth and storage
 
-Status: planned, not built · PRD: [PRD-03](../prd/03-saved-looks-privacy.md)
-Code (planned): `backend/cmd/main.go`, `backend/internal/{auth,store,httpapi}/`, `frontend/src/lib/firebase.ts`
+Status: planned, not built · PRD: [PRD-03](../prd/03-account-privacy.md)
+Code (planned): `backend/cmd/`, `internal/api/`, `internal/services/`, `internal/repositories/`, `internal/models/`, `internal/apperr/`, `frontend/src/lib/firebase.ts`
 
 ## 1. Purpose and scope
 
-The Go API shell: routing, sign-in check, data layout, upload limits. Out of scope: the Gemma call (TRD-02), render logic (TRD-04), infrastructure (TRD-05).
+The Go API shape: layers, routes, token guard, Firestore and GCS layout, delete. Out of scope: the Gemma call (TRD-02), the render (TRD-04), infrastructure (TRD-05).
 
 ## 2. Requirements
 
 | ID | Requirement |
 |---|---|
 | F1 | The browser signs in with Firebase Google sign-in and sends the ID token as `Authorization: Bearer`. |
-| F2 | The API verifies the token on every `/api` call except `GET /api/catalog` and `GET /healthz`. No sessions, no custom claims. |
-| F3 | The user id (`uid`) comes only from the verified token, never from the body or path. |
-| F4 | Looks are Firestore documents `users/{uid}/looks/{id}`. A user's data is reachable only under their own `uid`. |
-| F5 | Images are objects `looks/{uid}/{id}/snapshot.jpg` and `render.jpg` in one private bucket. |
+| F2 | The API verifies the token on every route except `authPublic` ones: `GET /healthz`, `GET /api/catalog`. |
+| F3 | `uid` comes only from the verified token, never from the body or path. |
+| F4 | Every read and write passes `uid` from the principal down to the repository. A query without it is a bug. |
+| F5 | Firestore: `users/{uid}` and `users/{uid}/looks/{id}`. GCS: `looks/{uid}/{id}/snapshot.jpg` and `render.jpg`. |
 | F6 | Images reach the browser only through `GET /api/looks/{id}/image/{kind}` after the owner check. No signed URLs. |
-| F7 | Request bodies are capped (1 MB for images). Uploaded JPEGs are checked by magic bytes. |
-| F8 | The runtime service account has the least roles: `datastore.user`, object admin on the one bucket, `secretmanager.secretAccessor` on the one secret. |
-| F9 | Firestore documents carry `expiresAt`; a TTL policy deletes them. A bucket lifecycle rule deletes objects at the same age. |
-| N1 | Auth failure is 401. A verification error is never treated as success. |
-| N2 | The API logs uid and route, never image bytes or tokens. |
+| F7 | Body caps and JPEG magic-byte checks apply at the handler. |
+| F8 | Every route sits in `registeredRoutes` with an explicit `routeAuth`. A routing test asserts the table. |
+| F9 | The runtime service account holds `datastore.user`, object admin on the one bucket and `secretmanager.secretAccessor` on the one secret. |
+| F10 | Looks carry `expiresAt`. A Firestore TTL policy and a bucket lifecycle rule delete them. The API treats an expired look as not found. |
+| F11 | Delete one and delete all remove the look documents and both objects. |
+| N1 | A verification error is 401, never an allow. |
+| N2 | Logs use `log/slog`, hold uid and route, and never hold tokens, image bytes or the API key. |
 
 ## 3. Design
 
 ```mermaid
 flowchart LR
     T[ID token] --> V{Firebase Admin verify}
-    V -->|ok, uid| H[handler]
-    V -->|fail| X[401]
-    H --> FS[(Firestore users/uid/looks)]
-    H --> GCS[(bucket looks/uid/id)]
+    V -->|ok, uid| H[api handler]
+    V -->|fail| X[401001]
+    H --> S[service]
+    S --> R[repository]
+    R --> FS[(Firestore)]
+    S --> U[utils]
+    U --> GCS[(GCS)]
 ```
 
-Firestore layout:
+Layers follow `thispatchable`. `api` calls `services`; `services` call `repositories` and `utils`; the lower layers never import the upper.
 
-| Path | Fields |
-|---|---|
-| `users/{uid}` | `renders` int (successful renders used), `consentAt` timestamp |
-| `users/{uid}/looks/{id}` | `styleId`, `analysis` map, `hasRender` bool, `createdAt`, `expiresAt` |
+| Layer | Path | Owns |
+|---|---|---|
+| Entry | `cmd/main.go`, `cmd/connection.go` | Mode `server`, connections, graceful drain. |
+| API | `internal/api/` | Handlers `api_<area>.go`, token middleware, `registeredRoutes`. |
+| Services | `internal/services/` | `NewXService` returns `IXService`; the struct is unexported; each repository is its own constructor parameter. |
+| Repositories | `internal/repositories/` | Firestore access; `ITransactionRunner` for multi-document writes. |
+| Models | `internal/models/` | One file per collection: `user_model.go`, `look_model.go`. |
+| Utils | `internal/utils/` | Firebase Auth, GCS, Gemini wrappers. |
+| DTOs | `internal/requests/`, `internal/responses/` | JSON shapes and envelopes. |
 
 Key decisions:
 
-- **Verify every call, no session cookie.** Stateless; a revoked token stops working at expiry.
-- **No signed URLs.** They would need `serviceAccountTokenCreator` and a longer-lived leak. Image bytes through the API cost one hop and are small.
-- **Path scoped by uid.** Isolation is the path, not a filter someone can forget.
-- **TTL plus lifecycle.** Firestore TTL is not instant, so the API also ignores a look whose `expiresAt` has passed.
-- **Open sign-in.** Any Google account may sign in. Each stack is one person's credits, so a user cap is dropped.
+- **Verify every call, no session.** Stateless; a revoked user stops at token expiry.
+- **No signed URLs.** They need `serviceAccountTokenCreator` and leak for longer. Bytes through the API cost one hop.
+- **Path scoped by uid.** Isolation is the path, not a filter someone forgets.
+- **TTL plus a check.** Firestore TTL is not instant, so the API also hides expired looks.
+- **Browser never talks to Firestore.** Rules deny all client access; there is one policy to get right.
+- **Open sign-in.** A user cap is dropped; each stack has one owner.
 
 ## 4. Interfaces
 
 | Route | Auth | Purpose |
 |---|---|---|
-| `GET /healthz` | none | liveness |
-| `GET /api/catalog` | none | catalog JSON |
-| `POST /api/analyze` | yes | TRD-02 |
-| `POST /api/looks` | yes | save a look (TRD-04) |
-| `GET /api/looks` | yes | list own looks |
-| `GET /api/looks/{id}/image/{kind}` | yes | `kind` is `snapshot` or `render` |
-| `POST /api/looks/{id}/render` | yes | TRD-04 |
-| `DELETE /api/looks/{id}` | yes | delete one |
-| `DELETE /api/looks` | yes | delete all of the caller |
+| `GET /healthz` | `authPublic` | Liveness |
+| `GET /api/catalog` | `authPublic` | Catalog JSON |
+| `POST /api/analyze` | `authUser` | TRD-02 |
+| `POST /api/looks` | `authUser` | TRD-04 |
+| `GET /api/looks` | `authUser` | List own looks |
+| `GET /api/looks/{id}/image/{kind}` | `authUser` | `kind` is `snapshot` or `render` |
+| `POST /api/looks/{id}/render` | `authUser` | TRD-04 |
+| `DELETE /api/looks/{id}` | `authUser` | Delete one |
+| `DELETE /api/looks` | `authUser` | Delete all of the caller |
 
-Errors share one JSON shape: `{ "error": "message" }`.
+Success bodies are `responses.Response[T]` via `RespondOK`. Failures are `responses.ErrorResponse` via `RespondError`. The HTTP status is the code's leading digits. Handlers carry swagger annotations; `go generate ./cmd` rebuilds `docs/`.
 
-## 5. Verification
+| Collection | Fields |
+|---|---|
+| `users/{uid}` | `renders` int, `consentAt` timestamp |
+| `users/{uid}/looks/{id}` | `styleId`, `analysis`, `hasRender`, `createdAt`, `expiresAt` |
 
-- Go test: middleware rejects a missing, bad or expired token; a look id from another uid returns 404.
-- Rules for Firestore: deny all client access. The browser never talks to Firestore.
+## 5. Failure modes and limits
 
-## 6. Options considered
+| Case | Behavior |
+|---|---|
+| Missing, bad or expired token | 401001. |
+| Look belongs to someone else | 404001, same as missing. |
+| Firestore error | 500001; never treated as success. |
+| Delete half done | The call is repeatable; objects with no document are removed by the bucket rule. |
+| Cloud Run restart | In-memory rate limits reset. Nothing else is lost. |
 
-| Option | Chosen | Why |
-|---|---|---|
-| Firebase Auth, Google provider | yes | Asked for; no password code. |
-| Browser reads Firestore directly | no | A second set of rules to get wrong. |
-| Signed URLs for images | no | Extra IAM role, longer leak window. |
+## 6. Security and privacy
+
+Default deny and fail closed. The uid scope is a trust boundary: no repository method takes a look id without a uid. Images are private. Consent time is stored on `users/{uid}`.
+
+## 7. Verification
+
+- `go vet ./...` and `go test ./...`.
+- `api_routing_test.go` asserts `registeredRoutes`; `auth_guard_test.go` rejects a missing, bad or expired token.
+- A look id from another uid returns 404001. Repository tests run on the Firestore emulator and skip without `FIRESTORE_EMULATOR_HOST`.
+
+## 8. Open items
+
+- Not built.
+- An abandoned object is removed only at 7 days by the bucket rule.
