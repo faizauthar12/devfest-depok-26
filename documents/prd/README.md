@@ -1,6 +1,6 @@
 # Product Requirements Documents
 
-Product-side counterpart of `documents/trd/`. A PRD says what a feature must do for whom and why; its TRD says how the code does it. Same numbering: PRD-NN pairs with TRD-NN.
+A PRD says what we are building, for whom, and how we will know it worked. It stays free of implementation. How it is built lives in the TRD (`../trd/`). Same numbering: PRD-NN pairs with TRD-NN.
 
 ## Documents
 
@@ -12,24 +12,34 @@ Product-side counterpart of `documents/trd/`. A PRD says what a feature must do 
 | 04 | [Saved looks and render](04-saved-looks-render.md) | [TRD-04](../trd/04-render-and-saved-looks.md) | Save a look, one realistic render, 3 per user |
 | 05 | [Workshop and self-deploy](05-workshop-self-deploy.md) | [TRD-05](../trd/05-terraform-and-deploy.md) | The 60 minute session; every attendee deploys their own stack |
 
+## Adding a document
+
+1. Write `NN-short-feature-name.md` with the next free number, using the sections below.
+2. Fill the header block, then every section. Write "None" instead of deleting a section.
+3. Add a row to the table above.
+4. Once approved, write the TRD and link both to each other.
+
 ## Template
 
-Adapted from the same ten-section outline as the telemetry backend:
-
-1. Overview: one paragraph, the problem and the value
-2. Users: who touches the feature and what they want
-3. Goals and non-goals
-4. User journeys: numbered steps per actor
-5. Functional requirements `FR-n` and non-functional `NFR-n`; IDs are permanent, never renumbered
-6. System constraints: what the existing system forces on the feature
-7. Options considered: table of alternatives with the chosen one marked
-8. Success metrics
-9. Decisions: what was chosen, why, what was rejected
-10. Open questions
+1. Overview: what this is and who it is for
+2. Problem: what hurts today, with numbers when you have them
+3. Goals and non-goals, as a table
+4. Users: who, what they do, what they need
+5. Current and expected behavior
+6. User stories
+7. Requirements: functional `FR-n` and non-functional `NFR-n`, each with a priority (Must, Should, Could, Won't) and an acceptance criterion
+8. Success metrics: today, target, how measured
+9. Scope and delivery
+10. Decisions: what was chosen, why, what was rejected
+11. Open questions and assumptions, each with who decides
 
 ## Conventions
 
-- **Status line.** `as shipped` or `planned, not built`. Future work beyond the plan sits under Open questions.
+- **Header.** `Status: draft | approved | in build | shipped · Last updated`, then `Owner`, `Source` and `Related`.
 - **Short paragraphs.** Under 300 characters; tables for detail.
+- **Plain words.** Say what happens and who does it. Name the screen, button or status exactly as it appears.
+- **Requirement IDs.** FR-n and NFR-n are permanent, never renumbered. The TRD cites them.
+- **Priority.** Priorities nobody confirmed are marked "proposed".
+- **Open questions.** Every question names who decides it.
+- **No customer data.** No real emails, names or screenshots of faces. Describe the screen in words.
 - **Same commit.** A behavior change updates the PRD, the TRD, `AGENTS.md` and `CHANGELOG.md` together.
-- **Audience.** Product and engineering together. Plain words; code symbols only when they are the feature's name.

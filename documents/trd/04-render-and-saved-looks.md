@@ -1,27 +1,32 @@
 # TRD-04: Render and saved looks
 
-Status: planned, not built · PRD: [PRD-04](../prd/04-saved-looks-render.md)
-Code (planned): `internal/api/api_looks.go`, `internal/services/look_service.go`, `internal/services/render_service.go`, `internal/repositories/look_repository.go`, `frontend/src/routes/looks/`
+Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
+Code: `internal/api/api_looks.go`, `internal/services/look_service.go`, `internal/services/render_service.go`, `internal/repositories/look_repository.go`, `frontend/src/routes/looks/` (planned)
+Source: PRD `../prd/04-saved-looks-render.md`
 
 ## 1. Purpose and scope
 
 Save a look, render a realistic image, count renders, delete. Out of scope: routing and token guard (TRD-03).
 
-## 2. Requirements
+## 2. How it works today
 
-| ID | Requirement |
-|---|---|
-| F1 | `POST /api/looks` takes the snapshot JPEG, `styleId` and the analysis. It checks consent and the catalog id. |
-| F2 | The first analyse or save records `consentAt`. A call without prior consent is a 403001. |
-| F3 | `POST /api/looks/{id}/render` sends the plain camera frame and the style text to the image model. Default `gemini-3.1-flash-lite-image`; env `IMAGE_MODEL` changes it. |
-| F4 | The render counter is a transaction on `users/{uid}.renders`. At 3 it returns 429002. |
-| F5 | The counter is taken before the model call. A failed or refused call gives it back and the UI says "Render failed, live preview still works". |
-| F6 | The render is stored as `render.jpg` and `hasRender` is set. A look has at most one render. |
-| F7 | Delete does not reset `renders`. |
-| N1 | A render takes 5 to 15 seconds. The API request timeout is 60 seconds. |
-| N2 | Generated images keep the model's SynthID watermark. The UI labels them AI generated. |
+None. New feature; nothing exists on `master`.
 
-## 3. Design
+## 3. Requirements
+
+| ID | Requirement | PRD |
+|---|---|---|
+| F1 | `POST /api/looks` takes the snapshot JPEG, `styleId` and the analysis. It checks consent and the catalog id. | FR-1 |
+| F2 | The first analyse or save records `consentAt`. A call without prior consent is a 403001. | FR-1 |
+| F3 | `POST /api/looks/{id}/render` sends the plain camera frame and the style text to the image model. Default `gemini-3.1-flash-lite-image`; env `IMAGE_MODEL` changes it. | FR-2 |
+| F4 | The render counter is a transaction on `users/{uid}.renders`. At 3 it returns 429002. | FR-3 |
+| F5 | The counter is taken before the model call. A failed or refused call gives it back and the UI says "Render failed, live preview still works". | FR-4 |
+| F6 | The render is stored as `render.jpg` and `hasRender` is set. A look has at most one render. | FR-5 |
+| F7 | Delete does not reset `renders`. | FR-3 |
+| N1 | A render takes 5 to 15 seconds. The API request timeout is 60 seconds. | NFR-1 |
+| N2 | Generated images keep the model's SynthID watermark. The UI labels them AI generated. | FR-6 |
+
+## 4. Design
 
 ```mermaid
 sequenceDiagram
@@ -55,7 +60,7 @@ Key decisions:
 - **Delete keeps the count.** Otherwise delete-and-retry would defeat the cap.
 - **Multi-document writes use `Transact`.** The counter and the look update never run as loose writes.
 
-## 4. Interfaces
+## 5. Interfaces
 
 `POST /api/looks`: multipart `snapshot`, `styleId`, `analysis` (JSON). Returns `{ "id": "..." }`.
 
@@ -70,7 +75,7 @@ Key decisions:
 | 429002 | 429 | Render cap reached |
 | 502002 | 502 | Image model failed or refused |
 
-## 5. Failure modes and limits
+## 6. Failure modes and limits
 
 | Case | Behavior |
 |---|---|
@@ -79,17 +84,21 @@ Key decisions:
 | GCS write fails after render | Counter restored, 502002. |
 | Request cancelled | The context stops the model call; counter restored. |
 
-## 6. Security and privacy
+## 7. Security and privacy
 
 A render is the user's own frame sent to the Gemini API on a tap. Objects are private and read through the API only. Expiry follows TRD-03.
 
-## 7. Verification
+## 8. Verification
+
+Nothing has run yet; every check below is planned.
 
 - `go test ./...` with a fake store and fake model: three renders pass, the fourth is 429002, a failed call restores the count, two goroutines at count 2 allow one.
 - One real render on the Gemini API before `final` is tagged.
 - Credit coverage of Gemini API image output is unverified.
 
-## 8. Open items
+## 9. Open items
 
-- Not built.
-- Only one render per look; a second needs a product decision.
+| # | Item | Who decides | Status |
+|---|---|---|---|
+| 1 | Not built. One render per look; a second needs a product decision. | Presenter | open |
+| 2 | Do claimed credits cover Gemini API image output? | Presenter | open |

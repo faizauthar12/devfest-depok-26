@@ -1,28 +1,33 @@
 # TRD-01: Camera and overlay
 
-Status: planned, not built · PRD: [PRD-01](../prd/01-tryon-filter.md)
-Code (planned): `frontend/src/lib/camera.ts`, `overlay.ts`, `measure.ts`, `frontend/static/styles/`, `frontend/static/models/`
+Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
+Code: `frontend/src/lib/camera.ts`, `overlay.ts`, `measure.ts`, `frontend/static/styles/`, `frontend/static/models/` (planned)
+Source: PRD `../prd/01-tryon-filter.md`
 
 ## 1. Purpose and scope
 
 Everything the browser does with the video: capture, landmarks, hair mask, overlay drawing, measurements for Gemma. Out of scope: the analysis call (TRD-02) and saving (TRD-04).
 
-## 2. Requirements
+## 2. How it works today
 
-| ID | Requirement |
-|---|---|
-| F1 | `getUserMedia` opens the front camera, 720p ideal, on HTTPS only. |
-| F2 | MediaPipe Face Landmarker in `VIDEO` mode returns 478 landmarks per frame. |
-| F3 | MediaPipe Hair Segmenter returns a hair mask at most every 3rd frame; the compositor reuses the last mask between runs. |
-| F4 | A style is an SVG with named anchors (`forehead`, `leftTemple`, `rightTemple`, `crown`) stored in the catalog. The canvas maps them to landmarks by scale, rotation and translation. |
-| F5 | The user's hair pixels are painted over with the nearby skin or background colour before the style draws. A toggle turns this off. |
-| F6 | `measure()` returns face width to height, jaw to cheek width, and forehead height to face height. The last is `null` when no hair edge is found. |
-| F7 | The segmenter uses the CPU delegate on iOS Safari. |
-| F8 | Model files and the WASM runtime are served by the web container, not a CDN. |
-| N1 | Frame work stays under 40 ms on a mid-range phone. If it does not, mask runs drop to every 6th frame. |
-| N2 | No frame, landmark or mask leaves the browser. Only an explicit snapshot does. |
+None. New feature; nothing exists on `master`.
 
-## 3. Design
+## 3. Requirements
+
+| ID | Requirement | PRD |
+|---|---|---|
+| F1 | `getUserMedia` opens the front camera, 720p ideal, on HTTPS only. | FR-1 |
+| F2 | MediaPipe Face Landmarker in `VIDEO` mode returns 478 landmarks per frame. | FR-3 |
+| F3 | MediaPipe Hair Segmenter returns a hair mask at most every 3rd frame; the compositor reuses the last mask between runs. | FR-4 |
+| F4 | A style is an SVG with named anchors (`forehead`, `leftTemple`, `rightTemple`, `crown`) stored in the catalog. The canvas maps them to landmarks by scale, rotation and translation. | FR-2, FR-3 |
+| F5 | The user's hair pixels are painted over with the nearby skin or background colour before the style draws. A toggle turns this off. | FR-4 |
+| F6 | `measure()` returns face width to height, jaw to cheek width, and forehead height to face height. The last is `null` when no hair edge is found. | FR-1 |
+| F7 | The segmenter uses the CPU delegate on iOS Safari. | NFR-1 |
+| F8 | Model files and the WASM runtime are served by the web container, not a CDN. | NFR-2 |
+| N1 | Frame work stays under 40 ms on a mid-range phone. If it does not, mask runs drop to every 6th frame. | NFR-1 |
+| N2 | No frame, landmark or mask leaves the browser. Only an explicit snapshot does. | FR-1 |
+
+## 4. Design
 
 ```mermaid
 flowchart LR
@@ -44,7 +49,7 @@ Key decisions:
 - **CPU delegate on iOS.** A known MediaPipe bug scrambles GPU segmentation categories on iOS Safari.
 - **Svelte 5 and bun.** Follow `frontend/AGENTS.md`: use the Svelte MCP and run `svelte-autofixer` on every component.
 
-## 4. Interfaces
+## 5. Interfaces
 
 | Function | In | Out |
 |---|---|---|
@@ -54,7 +59,7 @@ Key decisions:
 | `measure(landmarks, mask)` | one frame | `{ faceRatio, jawRatio, foreheadRatio }` |
 | `snapshot()` | canvas | 768 px JPEG blob |
 
-## 5. Failure modes and limits
+## 6. Failure modes and limits
 
 | Case | Behavior |
 |---|---|
@@ -64,17 +69,21 @@ Key decisions:
 | Model files fail to load | The page shows an error and a retry button. |
 | Several faces | The largest face is used. |
 
-## 6. Security and privacy
+## 7. Security and privacy
 
 Frames, landmarks and masks never leave the browser. `snapshot()` runs only on a user tap. The camera stream stops when the page closes.
 
-## 7. Verification
+## 8. Verification
+
+Nothing has run yet; every check below is planned.
 
 - `bun run test:unit`: `measure()` on a fixed landmark fixture returns known ratios.
 - `bun run check` has no errors.
 - Manual: PRD-01 journeys on one iPhone and one Android.
 
-## 8. Open items
+## 9. Open items
 
-- Not built. The two reference phones are not chosen yet.
-- Anchor points per style are drawn at build time; no editor is planned.
+| # | Item | Who decides | Status |
+|---|---|---|---|
+| 1 | Not built. Which two phones are the reference devices? | Presenter | open |
+| 2 | Anchor points per style are drawn by hand; is a small editor worth it? Planned: no. | Presenter | open |

@@ -1,29 +1,34 @@
 # TRD-02: Gemma analysis
 
-Status: planned, not built · PRD: [PRD-02](../prd/02-style-matching.md)
-Code (planned): `internal/api/api_analyze.go`, `internal/services/analyze_service.go`, `internal/utils/gemini_util.go`, `internal/catalog/`
+Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
+Code: `internal/api/api_analyze.go`, `internal/services/analyze_service.go`, `internal/utils/gemini_util.go`, `internal/catalog/` (planned)
+Source: PRD `../prd/02-style-matching.md`
 
 ## 1. Purpose and scope
 
 One endpoint turns a photo and measurements into a validated result. Out of scope: sign-in and storage (TRD-03), rendering (TRD-04).
 
-## 2. Requirements
+## 2. How it works today
 
-| ID | Requirement |
-|---|---|
-| F1 | `POST /api/analyze` takes a JPEG up to 1 MB, a filter (`men`, `women`, `all`) and the measurements. |
-| F2 | The JPEG magic bytes are checked. A body over 1 MB is refused before it is read in full. |
-| F3 | Measurement ratios are range-checked. Out of range is a 400. |
-| F4 | The prompt lists only catalog styles allowed by the filter: id, name, suited face shapes and hair types. |
-| F5 | The model is `gemma-4-26b-a4b-it` by default. Env `GEMMA_MODEL` changes it. |
-| F6 | The prompt asks for JSON only. The service parses it, checks every enum and drops style ids not in the filtered catalog. |
-| F7 | Zero valid picks or unparseable output triggers one retry. A second failure is a 502. |
-| F8 | At most 3 picks return, ranked, each with a reason of 200 characters or less. |
-| F9 | One call per user per 5 seconds, held in memory. A call inside the window is a 429. |
-| N1 | 8 seconds at p95 end to end. |
-| N2 | The prompt forbids gender, age and ethnicity. The response has no field for them. |
+None. New feature; nothing exists on `master`.
 
-## 3. Design
+## 3. Requirements
+
+| ID | Requirement | PRD |
+|---|---|---|
+| F1 | `POST /api/analyze` takes a JPEG up to 1 MB, a filter (`men`, `women`, `all`) and the measurements. | FR-2 |
+| F2 | The JPEG magic bytes are checked. A body over 1 MB is refused before it is read in full. | FR-2 |
+| F3 | Measurement ratios are range-checked. Out of range is a 400. | FR-2 |
+| F4 | The prompt lists only catalog styles allowed by the filter: id, name, suited face shapes and hair types. | FR-3 |
+| F5 | The model is `gemma-4-26b-a4b-it` by default. Env `GEMMA_MODEL` changes it. | FR-4 |
+| F6 | The prompt asks for JSON only. The service parses it, checks every enum and drops style ids not in the filtered catalog. | FR-4, FR-5 |
+| F7 | Zero valid picks or unparseable output triggers one retry. A second failure is a 502. | FR-5 |
+| F8 | At most 3 picks return, ranked, each with a reason of 200 characters or less. | FR-4 |
+| F9 | One call per user per 5 seconds, held in memory. A call inside the window is a 429. | FR-6 |
+| N1 | 8 seconds at p95 end to end. | NFR-1 |
+| N2 | The prompt forbids gender, age and ethnicity. The response has no field for them. | NFR-2 |
+
+## 4. Design
 
 ```mermaid
 sequenceDiagram
@@ -49,9 +54,9 @@ Key decisions:
 - **In-memory rate limit.** With 2 instances it is approximate. It protects one person's credits, not against an attacker.
 - **No model fallback chain.** One env var changes the model. A chain is code for a failure nobody has seen.
 
-## 4. Interfaces
+## 5. Interfaces
 
-Request: multipart `image` (JPEG), `filter`, `measure` (JSON). Success body is `responses.Response[AnalyzeResponse]`.
+Request: multipart `image` (JPEG), `filter`, `measure` (JSON). Success body is flat JSON through `RespondOK`, with no `{message, data}` envelope.
 
 ```json
 {
@@ -74,7 +79,7 @@ Enums: `faceShape` oval, round, square, heart, oblong, diamond. `hairType` strai
 | 429001 | 429 | Called inside the 5 second window |
 | 502001 | 502 | Model failed twice |
 
-## 5. Failure modes and limits
+## 6. Failure modes and limits
 
 | Case | Behavior |
 |---|---|
@@ -83,17 +88,21 @@ Enums: `faceShape` oval, round, square, heart, oblong, diamond. `hairType` strai
 | Gemini API quota or outage | 502001; the live filter still works. |
 | Request cancelled | The context stops the model call. |
 
-## 6. Security and privacy
+## 7. Security and privacy
 
 The prompt never asks for gender, age or ethnicity. The image is sent to the Gemini API only on user tap. Logs hold uid and route, never image bytes, tokens or the API key.
 
-## 7. Verification
+## 8. Verification
+
+Nothing has run yet; every check below is planned.
 
 - `go test ./...` with a fake Gemini client: unknown ids dropped, bad enums rejected, picks capped at 3, retry happens once.
 - Route table test (TRD-03) lists `/api/analyze` as `authUser`.
 - One real call with the real key before `final` is tagged. Model id and JSON behavior are not yet exercised.
 
-## 8. Open items
+## 9. Open items
 
-- Not built. Whether `gemma-4-*` supports a native response schema is unchecked; Go validation stays either way.
-- The rate limit resets on restart.
+| # | Item | Who decides | Status |
+|---|---|---|---|
+| 1 | Not built. Does `gemma-4-*` support a native response schema? Go validation stays either way. | Presenter | open |
+| 2 | The rate limit resets on restart; accepted for a workshop. | Presenter | open |

@@ -1,25 +1,39 @@
 # PRD-04: Saved looks and realistic render
 
-Status: planned, not built · TRD: [TRD-04](../trd/04-render-and-saved-looks.md)
+Status: draft · Last updated: 2026-12-04
+Owner: Muhammad Alfaiz Khisma Authar (presenter)
+Source: workshop planning session, 2026-12-04
+Related: TRD `../trd/04-render-and-saved-looks.md`
 
 ## 1. Overview
 
 A user can save a look: a snapshot of the live overlay and the analysis. They can ask for one realistic render of a style on their own photo. Each user gets 3 renders.
 
-## 2. Users
+## 2. Problem
 
-| Actor | Wants |
-|---|---|
-| Attendee | Keep a few looks and see a realistic one. |
-| Attendee, owner of the credits | A cap so one button mash does not burn them. |
+The live filter is flat and cartoonish. People want one realistic picture to judge a style. Each render costs money from the attendee's own credits, so it needs a cap.
 
 ## 3. Goals and non-goals
 
-Goals: save and list looks; render realistic on request; 3 renders per user; a failed render costs nothing.
+| Goals | Non-goals |
+|---|---|
+| G1. save and list looks | NG1. more than one render per look |
+| G2. render realistic on request | NG2. sharing |
+| G3. 3 renders per user | NG3. editing a render |
+| G4. a failed render costs nothing | NG4. video |
 
-Non-goals: more than one render per look; sharing; editing a render; video.
+## 4. Users
 
-## 4. User journeys
+| User | What they do | What they need |
+|---|---|---|
+| Attendee | Saves a look, asks for a render, lists and deletes looks | Keep a few looks and see a realistic one. |
+| Attendee, owner of the credits | Wants a cap on spend | A cap so one button mash does not burn them. |
+
+## 5. Current and expected behavior
+
+Today: none. This is a new product; nothing exists on `master` but documents and a scaffold.
+
+Expected flow:
 
 1. Saves "Curtains": a snapshot and the analysis are stored.
 2. Opens "My looks" and sees the snapshot.
@@ -27,40 +41,54 @@ Non-goals: more than one render per look; sharing; editing a render; video.
 4. Fourth try: "Live preview only". The filter still works.
 5. A render fails: "Render failed, live preview still works". The counter does not drop.
 
-## 5. Requirements
+Constraints: The image model has no free tier; the project needs billing. Whether claimed credits cover Gemini API image output is unverified. Output carries a SynthID watermark.
 
-| ID | Requirement |
-|---|---|
-| FR-1 | Save needs consent, a valid catalog style id and an analysis. |
-| FR-2 | Render sends the plain camera frame and the style name, not the overlay. |
-| FR-3 | A user gets 3 successful renders. Deleting looks does not reset the count. |
-| FR-4 | A failed or refused render does not count. |
-| FR-5 | A look has at most one render. |
-| FR-6 | The UI labels renders as AI generated. |
-| NFR-1 | A render finishes in 15 seconds or less for 95% of requests. |
-| NFR-2 | Two parallel render clicks cannot pass the cap. |
+## 6. User stories
 
-## 6. System constraints
+- As an attendee, I want one realistic picture of a style on my face so that I can judge it.
+- As the owner of the credits, I want a cap on renders so that a button mash does not burn them.
 
-The image model has no free tier; the project needs billing. Whether claimed credits cover Gemini API image output is unverified. Output carries a SynthID watermark.
+## 7. Requirements
 
-## 7. Options considered
+IDs are permanent. Priorities are proposed; the presenter has not confirmed them.
 
-| Option | Chosen | Why |
-|---|---|---|
-| Plain frame plus style text | yes | An overlay in the input confuses the model. |
-| Overlay in the input | no | Worse output. |
-| Count after success | no | Parallel clicks beat the cap. |
+### Functional
+
+| ID | Requirement | Priority | Acceptance criteria |
+|---|---|---|---|
+| FR-1 | Save needs consent, a valid catalog style id and an analysis. | Must (proposed) | Given no consent, an unknown style id or no analysis, then save is refused. |
+| FR-2 | Render sends the plain camera frame and the style name, not the overlay. | Must (proposed) | Given a render, then the model input holds the plain camera frame and the style text, with no overlay. |
+| FR-3 | A user gets 3 successful renders. Deleting looks does not reset the count. | Must (proposed) | Given three successful renders, when the user deletes all looks and asks again, then the API answers 429. |
+| FR-4 | A failed or refused render does not count. | Must (proposed) | Given the model fails or refuses, then the counter is unchanged and the UI says "Render failed, live preview still works". |
+| FR-5 | A look has at most one render. | Must (proposed) | Given a look with a render, when a second render is asked for that look, then the API refuses. |
+| FR-6 | The UI labels renders as AI generated. | Must (proposed) | Given a rendered image, then the UI shows an AI generated label next to it. |
+
+### Non-functional
+
+| ID | Requirement | Priority | How we check it |
+|---|---|---|---|
+| NFR-1 | A render finishes in 15 seconds or less for 95% of requests. | Should (proposed) | Time 10 renders; 9 finish within 15 seconds. |
+| NFR-2 | Two parallel render clicks cannot pass the cap. | Should (proposed) | Fire two parallel renders at count 2; exactly one passes. |
 
 ## 8. Success metrics
 
-- The fourth render attempt returns "Live preview only" in a test.
-- A failed render leaves the count unchanged in a test.
+| Metric | Today | Target | How measured |
+|---|---|---|---|
+| Render attempts after the third that succeed | n/a (new) | 0 | Go test and a manual check |
+| Failed renders that lower the counter | n/a (new) | 0 | Go test with a fake model |
 
-## 9. Decisions
+## 9. Scope and delivery
 
-Cap by user, not globally, because each stack has one owner. Count first and give back on failure, because it is the only order that stops a race.
+In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Ship date: the workshop date, not yet fixed (see open questions).
 
-## 10. Open questions
+## 10. Decisions
 
-- Do credits cover the image model? Check on a fresh claimed project before the event.
+| Decision | Why | Alternatives rejected |
+|---|---|---|
+| Plain frame plus style text | An overlay in the input confuses the model. | Overlay in the input (worse output); Count after success (parallel clicks beat the cap) |
+
+## 11. Open questions and assumptions
+
+| # | Question or assumption | Who decides | Status |
+|---|---|---|---|
+| Q1 | Do claimed GCP credits cover Gemini API image output? Check on a fresh claimed project. | Presenter | open |

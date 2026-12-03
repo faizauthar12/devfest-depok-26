@@ -1,6 +1,6 @@
 # System overview
 
-Status: planned, not built
+Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
 
 ```mermaid
 flowchart LR

@@ -1,32 +1,37 @@
 # TRD-05: Terraform and deploy
 
-Status: planned, not built · PRD: [PRD-05](../prd/05-workshop-self-deploy.md)
-Code (planned): `terraform/*.tf`, `terraform/secrets.sh`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf.template`, `cloudbuild.yaml`
+Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
+Code: `terraform/*.tf`, `terraform/secrets.sh`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf.template`, `cloudbuild.yaml` (planned)
+Source: PRD `../prd/05-workshop-self-deploy.md`
 
 ## 1. Purpose and scope
 
 How an empty GCP project becomes a running stack. Follows `thipostable/terraform`. Out of scope: application behavior.
 
-## 2. Requirements
+## 2. How it works today
 
-| ID | Requirement |
-|---|---|
-| F1 | One GCP project per attendee. Variables: `project_id`, `region` (default `asia-southeast1`), `budget_amount` (default 5), `billing_account` (optional), `retention_days` (default 7). |
-| F2 | Enable only the APIs in use: `run`, `cloudbuild`, `artifactregistry`, `secretmanager`, `firestore`, `identitytoolkit`, `firebase`, `apikeys`, `generativelanguage`, `billingbudgets`. Never disable on destroy. |
-| F3 | One `<service>.tf` per GCP service; no `main.tf`, no modules. Names use `_`; values humans see use `-`. |
-| F4 | Terraform creates: Artifact Registry repo, bucket with a lifecycle rule, Firestore with a TTL policy on `expiresAt`, secret shell `gemini-api-key`, runtime and build service accounts, Firebase web app, Identity Platform config. |
-| F5 | Secret values never enter state. `secrets.sh` creates the restricted API key with `gcloud` and adds a secret version. |
-| F6 | Cloud Run services are created by the first `cloudbuild.yaml` deploy, not by Terraform. |
-| F7 | `devfest-web` and `devfest-api` are public; every API call is token checked. Both run with `max_instances = 2`. |
-| F8 | nginx proxies `/api/` to the API URL and serves `/config.json` from the Firebase web config. |
-| F9 | Terraform sets the Firebase authorized domain to the web URL built from the project number. |
-| F10 | The budget alert is gated by `enable_budget` (a boolean, `count = var.enable_budget ? 1 : 0`). |
-| F11 | `force_destroy = true` on the bucket and `deletion_protection = false` on Firestore make `terraform destroy` finish in one run. |
-| F12 | Every resource carries a `#` comment saying why it exists and which code depends on it. |
-| F13 | `*.tfvars` is gitignored; each env file is un-ignored with `!<env>.tfvars`. No secrets in tfvars or state. |
-| N1 | Apply, secrets, build and sign-in click fit in 15 minutes. |
+None. New feature; nothing exists on `master`.
 
-## 3. Design
+## 3. Requirements
+
+| ID | Requirement | PRD |
+|---|---|---|
+| F1 | One GCP project per attendee. Variables: `project_id`, `region` (default `asia-southeast1`), `budget_amount` (default 5), `billing_account` (optional), `retention_days` (default 7). | FR-2 |
+| F2 | Enable only the APIs in use: `run`, `cloudbuild`, `artifactregistry`, `secretmanager`, `firestore`, `identitytoolkit`, `firebase`, `apikeys`, `generativelanguage`, `billingbudgets`. Never disable on destroy. | FR-2 |
+| F3 | One `<service>.tf` per GCP service; no `main.tf`, no modules. Names use `_`; values humans see use `-`. | FR-2 |
+| F4 | Terraform creates: Artifact Registry repo, bucket with a lifecycle rule, Firestore with a TTL policy on `expiresAt`, secret shell `gemini-api-key`, runtime and build service accounts, Firebase web app, Identity Platform config. | FR-2 |
+| F5 | Secret values never enter state. `secrets.sh` creates the restricted API key with `gcloud` and adds a secret version. | FR-2 |
+| F6 | Cloud Run services are created by the first `cloudbuild.yaml` deploy, not by Terraform. | FR-2 |
+| F7 | `devfest-web` and `devfest-api` are public; every API call is token checked. Both run with `max_instances = 2`. | FR-4 |
+| F8 | nginx proxies `/api/` to the API URL and serves `/config.json` from the Firebase web config. | FR-2 |
+| F9 | Terraform sets the Firebase authorized domain to the web URL built from the project number. | FR-2 |
+| F10 | The budget alert is gated by `enable_budget` (a boolean, `count = var.enable_budget ? 1 : 0`). | FR-4 |
+| F11 | `force_destroy = true` on the bucket and `deletion_protection = false` on Firestore make `terraform destroy` finish in one run. | FR-5 |
+| F12 | Every resource carries a `#` comment saying why it exists and which code depends on it. | FR-2 |
+| F13 | `*.tfvars` is gitignored; each env file is un-ignored with `!<env>.tfvars`. No secrets in tfvars or state. | FR-2 |
+| N1 | Apply, secrets, build and sign-in click fit in 15 minutes. | NFR-1 |
+
+## 4. Design
 
 ```mermaid
 flowchart LR
@@ -62,7 +67,7 @@ Key decisions:
 - **Local state.** Cloud Shell disk is enough for a workshop. This deviates from the GCS backend used by `thipostable`.
 - **Runtime sizing** follows `thispatchable`: 1 CPU, 512Mi, concurrency 20, request timeout 60 seconds.
 
-## 4. Interfaces
+## 5. Interfaces
 
 ```sh
 cd terraform && terraform init && terraform apply -var project_id=<id>
@@ -73,7 +78,7 @@ terraform destroy -var project_id=<id>
 
 Outputs: `web_url`, `api_url`, `firebase_console_url`, `build_substitutions`. Check with `terraform fmt -check -recursive && terraform validate`.
 
-## 5. Failure modes and limits
+## 6. Failure modes and limits
 
 | Case | Behavior |
 |---|---|
@@ -83,18 +88,24 @@ Outputs: `web_url`, `api_url`, `firebase_console_url`, `build_substitutions`. Ch
 | Org policy blocks public Cloud Run | Deploy succeeds, the URL answers 403; use the fallback URL. |
 | Secret rotated | Add a version, then deploy a new revision; the secret is read at start. |
 
-## 6. Security and privacy
+## 7. Security and privacy
 
-Least roles. The runtime account gets `datastore.user`, object admin on one bucket and `secretAccessor` on one secret. The build account gets registry writer, `run.admin` and `actAs` on the runtime account. The API key is restricted to `generativelanguage.googleapis.com`. Do not `apply` or `push` unless asked.
+Least roles. The runtime account gets `datastore.user`, object admin on one bucket and `secretAccessor` on one secret. The build account gets registry writer, `run.admin` and `actAs` on the runtime account. The API key is restricted to `generativelanguage.googleapis.com`.
 
-## 7. Verification
+Do not `apply` or `push` unless asked.
+
+## 8. Verification
+
+Nothing has run yet; every check below is planned.
 
 - `terraform fmt -check -recursive`, `terraform validate` and `terraform plan` on the presenter project.
 - Rehearse on a fresh project and record apply, build and click times here. Not done yet.
 - The presenter stack is a normal run of this same code.
 
-## 8. Open items
+## 9. Open items
 
-- Not built. The Cloud Run URL format used for the authorized domain is an assumption to confirm in rehearsal.
-- Local state; add a GCS backend if a stack is kept after the event.
-- Alerts beyond the budget are not planned.
+| # | Item | Who decides | Status |
+|---|---|---|---|
+| 1 | Not built. The Cloud Run URL format for the authorized domain is an assumption; confirm in rehearsal. | Presenter | open |
+| 2 | Local state; add a GCS backend if a stack is kept after the event. | Presenter | open |
+| 3 | Alerts beyond the budget are not planned. | Presenter | open |

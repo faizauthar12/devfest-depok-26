@@ -1,31 +1,36 @@
 # TRD-03: API, auth and storage
 
-Status: planned, not built · PRD: [PRD-03](../prd/03-account-privacy.md)
-Code (planned): `backend/cmd/`, `internal/api/`, `internal/services/`, `internal/repositories/`, `internal/models/`, `internal/apperr/`, `frontend/src/lib/firebase.ts`
+Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
+Code: `backend/cmd/`, `internal/api/`, `internal/services/`, `internal/repositories/`, `internal/models/`, `internal/apperr/`, `frontend/src/lib/firebase.ts` (planned)
+Source: PRD `../prd/03-account-privacy.md`
 
 ## 1. Purpose and scope
 
 The Go API shape: layers, routes, token guard, Firestore and GCS layout, delete. Out of scope: the Gemma call (TRD-02), the render (TRD-04), infrastructure (TRD-05).
 
-## 2. Requirements
+## 2. How it works today
 
-| ID | Requirement |
-|---|---|
-| F1 | The browser signs in with Firebase Google sign-in and sends the ID token as `Authorization: Bearer`. |
-| F2 | The API verifies the token on every route except `authPublic` ones: `GET /healthz`, `GET /api/catalog`. |
-| F3 | `uid` comes only from the verified token, never from the body or path. |
-| F4 | Every read and write passes `uid` from the principal down to the repository. A query without it is a bug. |
-| F5 | Firestore: `users/{uid}` and `users/{uid}/looks/{id}`. GCS: `looks/{uid}/{id}/snapshot.jpg` and `render.jpg`. |
-| F6 | Images reach the browser only through `GET /api/looks/{id}/image/{kind}` after the owner check. No signed URLs. |
-| F7 | Body caps and JPEG magic-byte checks apply at the handler. |
-| F8 | Every route sits in `registeredRoutes` with an explicit `routeAuth`. A routing test asserts the table. |
-| F9 | The runtime service account holds `datastore.user`, object admin on the one bucket and `secretmanager.secretAccessor` on the one secret. |
-| F10 | Looks carry `expiresAt`. A Firestore TTL policy and a bucket lifecycle rule delete them. The API treats an expired look as not found. |
-| F11 | Delete one and delete all remove the look documents and both objects. |
-| N1 | A verification error is 401, never an allow. |
-| N2 | Logs use `log/slog`, hold uid and route, and never hold tokens, image bytes or the API key. |
+None. New feature; nothing exists on `master`.
 
-## 3. Design
+## 3. Requirements
+
+| ID | Requirement | PRD |
+|---|---|---|
+| F1 | The browser signs in with Firebase Google sign-in and sends the ID token as `Authorization: Bearer`. | FR-1 |
+| F2 | The API verifies the token on every route except `authPublic` ones: `GET /healthz`, `GET /api/catalog`. | FR-1 |
+| F3 | `uid` comes only from the verified token, never from the body or path. | FR-2 |
+| F4 | Every read and write passes `uid` from the principal down to the repository. A query without it is a bug. | FR-2 |
+| F5 | Firestore: `users/{uid}` and `users/{uid}/looks/{id}`. GCS: `looks/{uid}/{id}/snapshot.jpg` and `render.jpg`. | FR-2 |
+| F6 | Images reach the browser only through `GET /api/looks/{id}/image/{kind}` after the owner check. No signed URLs. | NFR-1 |
+| F7 | Body caps and JPEG magic-byte checks apply at the handler. | FR-3 |
+| F8 | Every route sits in `registeredRoutes` with an explicit `routeAuth`. A routing test asserts the table. | FR-1 |
+| F9 | The runtime service account holds `datastore.user`, object admin on the one bucket and `secretmanager.secretAccessor` on the one secret. | NFR-1 |
+| F10 | Looks carry `expiresAt`. A Firestore TTL policy and a bucket lifecycle rule delete them. The API treats an expired look as not found. | FR-5 |
+| F11 | Delete one and delete all remove the look documents and both objects. | FR-6 |
+| N1 | A verification error is 401, never an allow. | FR-1 |
+| N2 | Logs use `log/slog`, hold uid and route, and never hold tokens, image bytes or the API key. | FR-3 |
+
+## 4. Design
 
 ```mermaid
 flowchart LR
@@ -60,7 +65,7 @@ Key decisions:
 - **Browser never talks to Firestore.** Rules deny all client access; there is one policy to get right.
 - **Open sign-in.** A user cap is dropped; each stack has one owner.
 
-## 4. Interfaces
+## 5. Interfaces
 
 | Route | Auth | Purpose |
 |---|---|---|
@@ -74,14 +79,14 @@ Key decisions:
 | `DELETE /api/looks/{id}` | `authUser` | Delete one |
 | `DELETE /api/looks` | `authUser` | Delete all of the caller |
 
-Success bodies are `responses.Response[T]` via `RespondOK`. Failures are `responses.ErrorResponse` via `RespondError`. The HTTP status is the code's leading digits. Handlers carry swagger annotations; `go generate ./cmd` rebuilds `docs/`.
+Success bodies are flat JSON via `RespondOK`, with no envelope. Failures are `responses.ErrorResponse` via `RespondError`; 5xx bodies read "Something Went Wrong". The HTTP status is the code's leading digits. Handlers carry swagger annotations; `go generate ./cmd` rebuilds `docs/`.
 
 | Collection | Fields |
 |---|---|
 | `users/{uid}` | `renders` int, `consentAt` timestamp |
 | `users/{uid}/looks/{id}` | `styleId`, `analysis`, `hasRender`, `createdAt`, `expiresAt` |
 
-## 5. Failure modes and limits
+## 6. Failure modes and limits
 
 | Case | Behavior |
 |---|---|
@@ -91,17 +96,21 @@ Success bodies are `responses.Response[T]` via `RespondOK`. Failures are `respon
 | Delete half done | The call is repeatable; objects with no document are removed by the bucket rule. |
 | Cloud Run restart | In-memory rate limits reset. Nothing else is lost. |
 
-## 6. Security and privacy
+## 7. Security and privacy
 
 Default deny and fail closed. The uid scope is a trust boundary: no repository method takes a look id without a uid. Images are private. Consent time is stored on `users/{uid}`.
 
-## 7. Verification
+## 8. Verification
+
+Nothing has run yet; every check below is planned.
 
 - `go vet ./...` and `go test ./...`.
 - `api_routing_test.go` asserts `registeredRoutes`; `auth_guard_test.go` rejects a missing, bad or expired token.
 - A look id from another uid returns 404001. Repository tests run on the Firestore emulator and skip without `FIRESTORE_EMULATOR_HOST`.
 
-## 8. Open items
+## 9. Open items
 
-- Not built.
-- An abandoned object is removed only at 7 days by the bucket rule.
+| # | Item | Who decides | Status |
+|---|---|---|---|
+| 1 | Not built. The API ignores expired looks; Firestore TTL deletes them later. | Presenter | open |
+| 2 | An abandoned object is removed only at 7 days by the bucket rule. | Presenter | open |
