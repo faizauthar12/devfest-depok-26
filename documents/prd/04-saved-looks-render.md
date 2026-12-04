@@ -72,11 +72,11 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 
 | # | Constraint or assumption | Evidence |
 |---|---|---|
-| C1 | The image models have no free tier. The project needs billing linked and a funded Gemini Prepay balance. Linked billing alone returned 402 on 2026-12-04. | ran (2026-12-04), 3 calls |
-| C2 | The Gemini API Prepay balance is separate from the Cloud Billing account. Cloud Billing credits do not fund it, and Google Cloud credits apply to Gemini API usage only after a Prepay purchase exists. | read in docs (2026-12-04), read online (2026-12-04) |
+| C1 | Renders run on Vertex AI in the billed project. Vertex bills through Cloud Billing, so it needs no Gemini Prepay balance. | ran (2026-12-04), 2 renders |
+| C2 | The Gemini Developer API keeps its own Prepay balance, and Cloud Billing credit does not fund it. That path returned 402 with billing linked. | ran (2026-12-04), read in docs (2026-12-04) |
 | C3 | The event gives each attendee a GCP credit, and the billing account is named "Google Devfest Depok 2026". | ran (2026-12-04), gcloud |
 | C5 | A free-tier project cannot render. Both image models returned 429 quota on 2026-12-04. | ran (2026-12-04), 2 calls |
-| C6 | The event's GCP credit pays for Gemini API image output after a Prepay purchase. | assumed |
+| C6 | The event's GCP credit pays for Vertex AI image output. | assumed |
 | C4 | Output carries a SynthID watermark. | read in docs (2026-12-04) |
 
 ## 9. Success metrics
@@ -100,5 +100,5 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|
-| Q1 | Does the Devfest credit on `01F4D2-058B4D-3F4EB2` count as Gemini-eligible once a Prepay purchase exists, or must renders be paid from the Prepay balance only? | Organizer | open |
+| Q1 | Does the Devfest credit on `01F4D2-058B4D-3F4EB2` cover Vertex AI image output? A billing report after the first renders shows it. | Organizer | open |
 | Q2 | Who pays for renders: each attendee's own credit, the presenter stack only, or no render at all? | Presenter | open |

@@ -17,7 +17,7 @@ None. New feature; nothing exists on `master`.
 | ID | Requirement | PRD |
 |---|---|---|
 | F1 | One billed GCP project per attendee, with Firebase added to it. Variables: `project_id`, `region` (default `asia-southeast1`), `budget_amount`, `billing_account` (optional), `retention_days` (default 7). | FR-2 |
-| F2 | Enable only the APIs in use: `run`, `cloudbuild`, `artifactregistry`, `secretmanager`, `firestore`, `apikeys`, `generativelanguage`, `identitytoolkit`, `billingbudgets`. Never disable on destroy. | FR-2 |
+| F2 | Enable only the APIs in use: `run`, `cloudbuild`, `artifactregistry`, `secretmanager`, `firestore`, `apikeys`, `generativelanguage`, `aiplatform`, `identitytoolkit`, `billingbudgets`. Never disable on destroy. | FR-2 |
 | F3 | One `<service>.tf` per GCP service; no `main.tf`, no modules. Names use `_`; values humans see use `-`. | FR-2 |
 | F4 | Terraform creates: Artifact Registry repo, bucket with a lifecycle rule, Firestore with a TTL policy on `expiresAt`, secret shell `gemini-api-key`, runtime and build service accounts. | FR-2 |
 | F5 | Secret values never enter state. `secrets.sh` creates the restricted API key with `gcloud` and adds a secret version. | FR-2 |
@@ -108,7 +108,7 @@ Firebase, in the console (the same billed project, non-production, no Terraform)
 
 ## 7. Security and privacy
 
-Least roles. The runtime account gets `datastore.user`, object admin on one bucket and `secretAccessor` on one secret. The build account gets registry writer, `run.admin` and `actAs` on the runtime account. The API key is restricted to `generativelanguage.googleapis.com`.
+Least roles. The runtime account gets `aiplatform.user`, `datastore.user`, object admin on one bucket and `secretAccessor` on one secret. The build account gets registry writer, `run.admin` and `actAs` on the runtime account. The API key is restricted to `generativelanguage.googleapis.com`.
 
 Do not `apply` or `push` unless asked.
 
@@ -136,6 +136,7 @@ Nothing has run yet; every check below is planned.
 | 10 | Billing is linked: `faiz-devfest-depok-26` uses open account `01F4D2-058B4D-3F4EB2` ("Google Devfest Depok 2026", IDR, you hold `billing.admin`). Cloud Run, Cloud Build, Secret Manager and Artifact Registry can be used. One project now holds Firebase and the app, so the Spark split is gone. | ran (2026-12-04), 6 gcloud calls | None | Presenter | closed |
 | 13 | These APIs are enabled on the project: `run`, `cloudbuild`, `artifactregistry`, `secretmanager`, `firestore`, `apikeys`, `generativelanguage`, `identitytoolkit`, `billingbudgets`, `cloudbilling`. Terraform must keep enabling them with `disable_on_destroy = false`. | ran (2026-12-04), `gcloud services list` | Re-run after `terraform apply` | Presenter | closed |
 | 14 | A budget `Firebase Project faiz-devfest-depok-26` already exists on the account at 100,000 IDR a month, counting credits. Terraform's budget would add a second one. | ran (2026-12-04), Budgets API | Decide: reuse it, or create a smaller one for the render cost | Presenter | open |
-| 15 | `gcloud services api-keys create --api-target=service=generativelanguage.googleapis.com` makes a key (`AIza…`, 39 characters) in the project. `list models` returns 200 with it, but every `generateContent` returns 402. | ran (2026-12-04), 4 calls | Fund the Gemini Prepay balance (see PRD-04 C2), then retry | Presenter | open |
+| 15 | A key made with `gcloud services api-keys create` works for model listing and returns 402 on `generateContent`, because the Developer API wants a Prepay balance. Use Vertex with the service account instead, and keep the free-tier key only for Gemma and Flash-Lite analysis. | ran (2026-12-04), 4 calls | None, a decision | Presenter | closed |
+| 16 | `aiplatform.googleapis.com` is enabled, and Vertex calls with the project owner's token worked. The Cloud Run runtime service account needs `roles/aiplatform.user`; that was not tested. | ran (2026-12-04), enable and 17 calls | Call Vertex from Cloud Run as the runtime service account | Presenter | open |
 | 11 | Firebase Authentication on Spark has no daily active user limit unless the project is upgraded to Identity Platform (then 3,000 per day). 100 attendees fit either way. Sign-in creation is limited to 100 accounts per hour per IP, and venue wifi may share one IP. | read in docs (2026-12-04) | Watch for `auth/too-many-requests` at rehearsal | Presenter | open |
 | 12 | The backend verifies tokens against `FIREBASE_PROJECT_ID` with no credentials. Public certificates need none, but this was not run. | assumed | Call `VerifyIDToken` from Cloud Run with a real token | Presenter | open |

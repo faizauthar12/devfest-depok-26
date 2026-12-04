@@ -18,7 +18,7 @@ None. New feature; nothing exists on `master`.
 |---|---|---|
 | F1 | `POST /api/looks` takes the snapshot JPEG, `styleId` and the analysis. It checks consent and the catalog id. | FR-1 |
 | F2 | The first analyse or save records `consentAt`. A call without prior consent is a 403001. | FR-1 |
-| F3 | `POST /api/looks/{id}/render` sends the plain camera frame and the style text to the image model. Default `gemini-nano-banana-2.1`; env `IMAGE_MODEL` changes it. `gemini-3.1-flash-lite-image` is the cheaper swap. The image is read from the response part's `InlineData`; a response with no inline part counts as a refusal. | FR-2 |
+| F3 | `POST /api/looks/{id}/render` sends the user's plain camera frame and the style text to Vertex AI, location `global`, with the runtime service account's credentials. Default `gemini-nano-banana-2.1`; env `IMAGE_MODEL` changes it; `gemini-3.1-flash-lite-image` is the faster, smaller swap. The image is read from the response part's `inlineData`; a response with no inline part counts as a refusal. | FR-2 |
 | F4 | The render counter is a Firestore transaction (`RunTransaction` in `cloud.google.com/go/firestore`; the Admin SDK only hands out that client) on `users/{uid}.renders`. At 3 it returns 429002. | FR-3 |
 | F5 | The counter is taken before the model call. A failed or refused call gives it back and the UI says "Render failed, live preview still works". | FR-4 |
 | F6 | The render is stored as `render.jpg` and `hasRender` is set. A look has at most one render. | FR-5 |
@@ -33,7 +33,7 @@ sequenceDiagram
     participant B as Browser
     participant A as Go API
     participant FS as Firestore
-    participant G as Image model
+    participant G as Vertex AI image model
     participant S as GCS
     B->>A: POST /looks/{id}/render
     A->>FS: transaction: renders < 3, then +1
@@ -90,7 +90,7 @@ A render is the user's own frame sent to the Gemini API on a tap. Objects are pr
 
 ## 8. Verification
 
-Render calls ran 2026-12-04 and failed first with 429 on a free-tier key, then with 402 on a billed key.
+Render calls ran 2026-12-04. The Gemini Developer API failed with 429 on a free-tier key and 402 on a billed key. Vertex AI returned images on the billed project.
 
 No image came back. Everything else below is planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; go-genai's own examples still name `gemini-2.5-flash-image`, which Google lists as retiring on 2027-03-15.
 
@@ -102,6 +102,7 @@ No image came back. Everything else below is planned. SDK call shapes were read 
 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
-| 1 | With billing linked, both image models and Gemma return 402 "Your prepayment credits are depleted" on a key made in the billed project. The Gemini API keeps its own Prepay balance, separate from Cloud Billing. Credits on the Cloud Billing account do not fund it, and Google says there is no manual sync. | ran (2026-12-04), 3 calls, read online (2026-12-04), 4 pages | Open AI Studio, Billing, Buy credits on this project, then repeat one render | Presenter | open |
-| 2 | With the Prepay balance empty, text calls to Gemma and Flash-Lite also fail on the billed key, while the same calls pass on the free-tier AI Studio key. The app needs one key for each use: the free-tier key for analysis, the billed key for renders. | ran (2026-12-04), 3 calls | Decide one key or two after the balance exists | Presenter | open |
+| 1 | Vertex AI renders on the billed project, with no Prepay balance: `gemini-3.1-flash-lite-image` returned a 42,819 byte JPEG in 5.7 s and `gemini-nano-banana-2.1` an 867,092 byte PNG in 13.0 s, both 200. Both kept the face, eyes and mouth and added dark short hair. The input was a synthetic cartoon, not a real face. | ran (2026-12-04), 2 calls, 2 images viewed | Repeat with 5 real faces at rehearsal and compare identity | Presenter | open |
+| 2 | The Gemini Developer API path still returns 402 on the billed key because it needs its own Prepay balance. The Vertex path avoids it. A region `us-central1` call returned 404 for `gemini-3.1-flash-lite-image`, so use `global`. | ran (2026-12-04), 4 calls | None, a decision: use Vertex | Presenter | closed |
+| 4 | Vertex output size varies a lot: 43 KB JPEG against 867 KB PNG. The API caps the returned body at 2 MB and recompresses to JPEG before it stores `render.jpg`. | ran (2026-12-04), 2 images | Add the recompress step in `final` | Presenter | open |
 | 3 | One render per look. A second needs a product decision. | assumed | None, a decision | Presenter | open |

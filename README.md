@@ -18,7 +18,7 @@ You need a GCP project first. Create one in the [Cloud console](https://console.
 4. Copy the key. Keys made in AI Studio are limited to the Gemini API by default. A key with no limit is rejected.
 5. Keep it out of Git and out of the frontend. The deploy step stores it in Secret Manager.
 
-Free tier covers Gemma 4 and the Gemini Flash-Lite models, with no billing. The image render models need billing on the project and a funded Prepay balance. Free tier content may be used by Google to improve its products, and the app says so before it sends a photo.
+Free tier covers Gemma 4 and the Gemini Flash-Lite models, with no billing. Renders run on Vertex AI, which bills through your Cloud Billing account. Free tier content may be used by Google to improve its products, and the app says so before it sends a photo.
 
 Check it works:
 
@@ -42,11 +42,15 @@ Add Firebase to the same GCP project that runs the app and holds your billing. O
 
 Use the bucket Terraform makes, not Cloud Storage for Firebase. Open the app in Chrome or Safari, because in-app browsers such as Instagram often block the sign-in popup.
 
-### 3. Gemini Prepay balance (only for the render button)
+### 3. Vertex AI for the render button
 
-Billing linked to the project is not enough. The Gemini API keeps its own Prepay balance, and it returned 402 "Your prepayment credits are depleted" with billing linked.
+Rendering runs on Vertex AI in your billed project. It uses Cloud Billing and your event credit, so you do not buy Gemini Prepay credits. The Gemini Developer API needs a separate Prepay balance and returned 402 even with billing linked.
 
-Open [AI Studio Billing](https://aistudio.google.com/billing) on this project and buy credits there. Analysis with Gemma on the free-tier key needs none of this.
+```sh
+gcloud services enable aiplatform.googleapis.com --project <id>
+```
+
+Region must be `global`. A `us-central1` call for the Flash-Lite image model returned 404.
 
 ## Deploy
 

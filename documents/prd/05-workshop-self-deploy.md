@@ -73,7 +73,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C1 | Cloud Build quotas are per project, so 100 builds do not collide. | assumed |
 | C2 | Builds start before the demo block. | assumed |
 | C3 | The presenter rehearses once on a fresh project. | assumed |
-| C4 | A render needs a funded Gemini Prepay balance on top of linked billing; Cloud Billing credit alone returned 402. | ran (2026-12-04), 3 calls |
+| C4 | Renders use Vertex AI, billed through Cloud Billing, so no separate Gemini Prepay purchase is needed. | ran (2026-12-04), 2 renders |
 | C5 | Cloud Run, Cloud Build and Secret Manager need billing on the project, and billing is linked on the presenter project. | ran (2026-12-04), gcloud |
 
 ## 9. Success metrics
