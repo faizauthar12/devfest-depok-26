@@ -59,7 +59,7 @@ func main() {
 	lookRepository := repositories.NewLookRepository(db)
 	analyze := services.NewAnalyzeService(model, cat, services.NewLimiter(5*time.Second), env("ANALYZE_MODEL", "gemma-4-26b-a4b-it-maas"), env("ANALYZE_FALLBACK_MODEL", "gemini-3.5-flash-lite"))
 	looks := services.NewLookService(userRepository, lookRepository, store, cat, retention)
-	render := services.NewRenderService(userRepository, lookRepository, looks, store, model, cat, env("IMAGE_MODEL", "gemini-nano-banana-2.1"), 3)
+	render := services.NewRenderService(userRepository, lookRepository, looks, store, model, cat, env("IMAGE_MODEL", "gemini-3.1-flash-lite-image"), 3)
 
 	srv := &http.Server{
 		Addr:              ":" + env("PORT", "8080"),

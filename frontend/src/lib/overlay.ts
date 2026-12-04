@@ -35,15 +35,19 @@ export function drawFrame(
 	const img = styleImage(style.id);
 	if (!img.complete || img.naturalWidth === 0) return;
 	const t = headTransform(lm);
-	// Style art is 400 wide with the temples at 18% and 82%, so 64% of the art equals the temple distance.
-	const artWidth = (t.width * W) / 0.64;
-	const scale = artWidth / 400;
+	// Hair is wider than the face: art temples (18% to 82%) land 1.3x outside the cheek line.
+	const scale = (t.width * W * 1.3) / (0.64 * 400);
 	const foreheadY = lm[LM.top].y * H;
 	ctx.save();
+	// Never paint below the brow line, so the sticker cannot cover eyes or cheeks.
+	const clipY = lm[LM.browMid].y * H - 0.02 * H;
+	ctx.beginPath();
+	ctx.rect(0, 0, W, Math.max(0, clipY));
+	ctx.clip();
 	ctx.translate(t.cx * W, foreheadY);
 	ctx.rotate(t.angle);
-	// Art forehead anchor sits at 18% down a 400 high box.
-	ctx.drawImage(img, -200 * scale, -72 * scale, 400 * scale, 400 * scale);
+	// Art forehead anchor sits 28% down a 400 high box, so the crown lands above the forehead.
+	ctx.drawImage(img, -200 * scale, -112 * scale, 400 * scale, 400 * scale);
 	ctx.restore();
 }
 

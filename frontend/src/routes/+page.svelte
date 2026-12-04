@@ -5,6 +5,7 @@
 		analyze,
 		ApiError,
 		getCatalog,
+		imageUrl,
 		renderLook,
 		saveLook,
 		type Analysis,
@@ -36,6 +37,7 @@
 	let message = $state('');
 	let needConsent = $state(false);
 	let rendersLeft = $state<number | null>(null);
+	let renderUrl = $state('');
 	let pending: (() => Promise<void>) | null = null;
 
 	const shown = $derived(styles.filter((s) => filter === 'all' || s.gender === filter));
@@ -137,7 +139,10 @@
 			if (!savedId) await save();
 			if (!savedId) return;
 			rendersLeft = await renderLook(savedId, await snapshot(video, true));
-			message = 'Render ready in My looks.';
+			if (renderUrl) URL.revokeObjectURL(renderUrl);
+			renderUrl = await imageUrl(savedId, 'render');
+			savedId = '';
+			message = 'Render ready below. It is also saved in My looks.';
 		});
 
 	async function consented() {
@@ -274,6 +279,17 @@
 	{#if message}<p class="mt-2 text-sm" role="status">{message}</p>{/if}
 
 	{#if needConsent}<div class="mt-4"><Consent onaccept={consented} /></div>{/if}
+
+	{#if renderUrl}
+		<section class="mt-5 border-t-2 border-ink pt-3" aria-labelledby="render-h">
+			<h2 id="render-h" class="font-display text-lg font-bold">Realistic render</h2>
+			<img
+				src={renderUrl}
+				alt={`${selected?.name ?? 'Chosen'} haircut rendered on your photo`}
+				class="mt-2 w-full border-2 border-ink"
+			/>
+		</section>
+	{/if}
 
 	{#if analysis}
 		<section class="mt-5 border-t-2 border-ink pt-3" aria-labelledby="res-h">
