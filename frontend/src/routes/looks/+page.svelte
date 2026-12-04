@@ -89,7 +89,7 @@
 		{#each items as i (i.id)}
 			<li class="border-2 border-ink bg-white p-2">
 				<div class="grid gap-1" class:grid-cols-2={!!i.render}>
-					<img src={i.snap} alt={`${name(i.styleId)} overlay`} class="w-full" />
+					<img src={i.snap} alt={`${name(i.styleId)} your photo`} class="w-full" />
 					{#if i.render}<img
 							src={i.render}
 							alt={`${name(i.styleId)} realistic render`}

@@ -11,12 +11,12 @@ import (
 var raw []byte
 
 type Style struct {
-	ID         string               `json:"id"`
-	Name       string               `json:"name"`
-	Gender     string               `json:"gender"`
-	FaceShapes []string             `json:"faceShapes"`
-	HairTypes  []string             `json:"hairTypes"`
-	Anchors    map[string][]float64 `json:"anchors"`
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	Gender      string   `json:"gender"`
+	Description string   `json:"description"`
+	FaceShapes  []string `json:"faceShapes"`
+	HairTypes   []string `json:"hairTypes"`
 }
 
 type Catalog struct {

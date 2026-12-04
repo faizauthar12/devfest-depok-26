@@ -70,7 +70,11 @@ func (s *renderService) Render(ctx context.Context, uid, id string, frame []byte
 }
 
 func (s *renderService) generate(ctx context.Context, uid, id string, style catalog.Style, frame []byte) error {
-	prompt := "Edit this photo of a person. Give them a " + style.Name + " haircut that fits their face. Keep the face, skin tone, expression and background unchanged. Return one image."
+	// The identity lines come first: the model must change the hair and nothing else.
+	prompt := "Edit this photo of a real person. Change only their hair, to " + style.Description + ". " +
+		"Keep exactly the same person: same face, skin tone, expression, age, clothing, pose, lighting, camera angle and background. " +
+		"Keep the hair colour unless the style needs otherwise. Blend the hairline into the forehead and ears the way a real haircut does. " +
+		"The result must look like an unedited photograph, with natural strands, volume and shadows, not an illustration. Return one photo."
 	raw, err := s.model.Image(ctx, s.imageModel, prompt, frame)
 	if err != nil {
 		return err

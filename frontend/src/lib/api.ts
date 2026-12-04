@@ -6,7 +6,6 @@ export type Style = {
 	gender: 'men' | 'women';
 	faceShapes: string[];
 	hairTypes: string[];
-	anchors: Record<string, [number, number]>;
 };
 export type Pick = { styleId: string; reason: string };
 export type Analysis = {

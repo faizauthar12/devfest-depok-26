@@ -13,24 +13,7 @@
         "straight",
         "wavy"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "a short fade: sides and back tapered very short to the skin, top kept a little longer and neatly textured"
     },
     {
       "id": "pompadour",
@@ -45,24 +28,7 @@
         "straight",
         "wavy"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "a pompadour: sides short and tidy, top long and swept up and back into high smooth volume"
     },
     {
       "id": "undercut",
@@ -78,24 +44,7 @@
         "wavy",
         "curly"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "an undercut: sides and back shaved very short with a sharp line, top left long and swept back or to the side"
     },
     {
       "id": "crew_cut",
@@ -110,24 +59,7 @@
         "straight",
         "coily"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "a crew cut: very short all over, slightly longer on top, clean tapered neckline"
     },
     {
       "id": "curtains",
@@ -142,24 +74,7 @@
         "straight",
         "wavy"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "curtains: medium-length top parted in the middle, falling to each side over the forehead"
     },
     {
       "id": "quiff",
@@ -175,24 +90,7 @@
         "wavy",
         "curly"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "a quiff: short tapered sides, top longer and brushed up and back from the forehead with natural volume"
     },
     {
       "id": "bob",
@@ -207,24 +105,7 @@
         "straight",
         "wavy"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "a chin-length bob: straight cut, one length, ending at the jaw, framing the face"
     },
     {
       "id": "long_layers",
@@ -240,24 +121,7 @@
         "wavy",
         "curly"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "long layers: hair past the shoulders with soft layers that add movement and volume"
     },
     {
       "id": "pixie",
@@ -272,24 +136,7 @@
         "straight",
         "wavy"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "a pixie cut: very short, cropped close at the sides and back, a little longer and textured on top"
     },
     {
       "id": "shag",
@@ -304,24 +151,7 @@
         "wavy",
         "curly"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "a shag cut: shoulder-length, choppy feathered layers with a lot of texture and a soft fringe"
     },
     {
       "id": "wolf_cut",
@@ -336,24 +166,7 @@
         "wavy",
         "curly"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "a wolf cut: shaggy layered cut with volume on top, longer wispy lengths at the back"
     },
     {
       "id": "bun",
@@ -371,24 +184,7 @@
         "curly",
         "coily"
       ],
-      "anchors": {
-        "forehead": [
-          0.5,
-          0.18
-        ],
-        "leftTemple": [
-          0.18,
-          0.3
-        ],
-        "rightTemple": [
-          0.82,
-          0.3
-        ],
-        "crown": [
-          0.5,
-          0.02
-        ]
-      }
+      "description": "a bun: hair gathered up and back into a neat bun at the crown, face and ears clear"
     }
   ]
 }

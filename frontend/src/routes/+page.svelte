@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import type { FaceLandmarker } from '@mediapipe/tasks-vision';
 	import { auth } from '#lib/auth.svelte.ts';
 	import {
 		analyze,
@@ -13,31 +14,29 @@
 	} from '#lib/api.ts';
 	import { CameraFailure, cameraMessage, snapshot, startCamera, stopCamera } from '#lib/camera.ts';
 	import { measure, type Measurement } from '#lib/measure.ts';
-	import { drawFrame } from '#lib/overlay.ts';
-	import { hairTop, loadVision, segment, track, type Vision } from '#lib/vision.ts';
+	import { loadVision, track } from '#lib/vision.ts';
 	import Consent from '#lib/Consent.svelte';
 
 	let video = $state<HTMLVideoElement>()!;
-	let canvas = $state<HTMLCanvasElement>()!;
 	let stream: MediaStream | null = null;
-	let vision: Vision | null = null;
+	let landmarker: FaceLandmarker | null = null;
 	let raf = 0;
 	let lastMeasure: Measurement | null = null;
-	let lastSeen = 0;
 
 	let styles = $state<Style[]>([]);
 	let filter = $state<'men' | 'women' | 'all'>('all');
 	let selected = $state<Style | null>(null);
-	let hideHair = $state(false);
 	let status = $state<'idle' | 'starting' | 'live' | 'error'>('idle');
 	let cameraError = $state('');
 	let faceFound = $state(false);
 	let analysis = $state<Analysis | null>(null);
-	let busy = $state<'' | 'analyze' | 'save' | 'render'>('');
+	let busy = $state<'' | 'analyze' | 'render'>('');
 	let message = $state('');
 	let needConsent = $state(false);
 	let rendersLeft = $state<number | null>(null);
-	let renderUrl = $state('');
+	let original = $state(''); // the photo the render was made from
+	let result = $state(''); // the generated photo
+	let resultName = $state('');
 	let pending: (() => Promise<void>) | null = null;
 
 	const shown = $derived(styles.filter((s) => filter === 'all' || s.gender === filter));
@@ -54,6 +53,8 @@
 	onDestroy(() => {
 		cancelAnimationFrame(raf);
 		stopCamera(stream);
+		if (original) URL.revokeObjectURL(original);
+		if (result) URL.revokeObjectURL(result);
 	});
 
 	async function start() {
@@ -61,9 +62,7 @@
 		cameraError = '';
 		try {
 			stream = await startCamera(video);
-			vision = await loadVision();
-			canvas.width = video.videoWidth;
-			canvas.height = video.videoHeight;
+			landmarker = await loadVision();
 			status = 'live';
 			loop();
 		} catch (e) {
@@ -76,18 +75,15 @@
 		}
 	}
 
+	// Tracking only reports whether a face is in frame and measures it. Nothing is drawn on the video.
 	function loop() {
-		const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+		let last = 0;
 		const tick = (now: number) => {
-			if (vision && video.readyState >= 2) {
-				const lm = track(vision, video, now);
-				const mask = hideHair && lm ? segment(vision, video, now) : null;
-				drawFrame(ctx, video, lm, mask, selected, hideHair);
+			if (landmarker && video.readyState >= 2 && now - last > 250) {
+				last = now;
+				const lm = track(landmarker, video, now);
 				if (!!lm !== faceFound) faceFound = !!lm;
-				if (lm && now - lastSeen > 500) {
-					lastMeasure = measure(lm, hairTop(mask));
-					lastSeen = now;
-				}
+				lastMeasure = lm ? measure(lm) : null;
 			}
 			raf = requestAnimationFrame(tick);
 		};
@@ -95,7 +91,7 @@
 	}
 
 	// Runs an action that sends a photo; asks for consent first if the server says it is missing.
-	async function guarded(label: 'analyze' | 'save' | 'render', fn: () => Promise<void>) {
+	async function guarded(label: 'analyze' | 'render', fn: () => Promise<void>) {
 		if (!auth.user) return;
 		busy = label;
 		message = '';
@@ -106,7 +102,7 @@
 				pending = () => guarded(label, fn);
 				needConsent = true;
 			} else if (e instanceof ApiError && e.status === 429 && e.code === 429002) {
-				message = 'Live preview only: the 3 renders are used up.';
+				message = 'The 3 renders are used up.';
 			} else if (e instanceof ApiError) {
 				message = e.message;
 			} else {
@@ -126,23 +122,21 @@
 			if (first) selected = first;
 		});
 
-	let savedId = $state('');
-	const save = () =>
-		guarded('save', async () => {
-			if (!selected) return;
-			savedId = await saveLook(await snapshot(canvas), selected.id, analysis);
-			message = 'Saved to My looks.';
-		});
-
-	const render = () =>
+	// One tap: freeze the frame, save it, ask the image model for the new haircut, show both photos.
+	const tryOn = () =>
 		guarded('render', async () => {
-			if (!savedId) await save();
-			if (!savedId) return;
-			rendersLeft = await renderLook(savedId, await snapshot(video, true));
-			if (renderUrl) URL.revokeObjectURL(renderUrl);
-			renderUrl = await imageUrl(savedId, 'render');
-			savedId = '';
-			message = 'Render ready below. It is also saved in My looks.';
+			if (!selected) return;
+			if (!faceFound)
+				throw new ApiError(400, 0, 'No face found yet. Face the camera in good light.');
+			const frame = await snapshot(video, true);
+			const id = await saveLook(frame, selected.id, analysis);
+			rendersLeft = await renderLook(id, frame);
+			if (original) URL.revokeObjectURL(original);
+			if (result) URL.revokeObjectURL(result);
+			original = URL.createObjectURL(frame);
+			result = await imageUrl(id, 'render');
+			resultName = selected.name;
+			message = 'Done. It is also saved in My looks.';
 		});
 
 	async function consented() {
@@ -159,11 +153,11 @@
 {:else if !auth.user}
 	<section class="py-8">
 		<h1 class="font-display text-4xl leading-tight font-bold text-balance">
-			See a new haircut on your own face, live.
+			See a real haircut on your own face.
 		</h1>
 		<p class="mt-3 max-w-prose text-muted">
-			Sign in with Google to open your camera, get matched styles for your face shape and hair, and
-			save looks.
+			Sign in with Google, take a photo with your camera, pick a style, and an AI model generates
+			your photo with that haircut.
 		</p>
 		<button
 			type="button"
@@ -177,12 +171,13 @@
 {:else}
 	<div class="relative aspect-[4/3] w-full overflow-hidden border-2 border-ink bg-ink">
 		<!-- The preview is mirrored by CSS only; snapshots stay true to life. -->
-		<video bind:this={video} class="hidden" playsinline muted></video>
-		<canvas
-			bind:this={canvas}
+		<video
+			bind:this={video}
 			class="h-full w-full -scale-x-100 object-cover"
-			aria-label="Live camera with the chosen hairstyle"
-		></canvas>
+			playsinline
+			muted
+			aria-label="Your live camera"
+		></video>
 		{#if status !== 'live'}
 			<div
 				class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-paper"
@@ -220,9 +215,6 @@
 				{f === 'all' ? 'All' : f === 'men' ? 'Men' : 'Women'}
 			</label>
 		{/each}
-		<label class="ml-auto flex items-center gap-2 text-sm">
-			<input type="checkbox" bind:checked={hideHair} /> Hide my hair
-		</label>
 	</fieldset>
 
 	<ul class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Hairstyles">
@@ -235,8 +227,7 @@
 					aria-pressed={selected?.id === s.id}
 					onclick={() => (selected = s)}
 				>
-					<img src={`/styles/${s.id}.svg`} alt="" class="h-14 w-14" />
-					<span>{s.name}</span>
+					<span class="py-2 text-sm font-semibold">{s.name}</span>
 					{#if picks.some((p) => p.styleId === s.id)}<span
 							class="absolute top-0 right-0 bg-stripe px-1 text-[10px] text-white"
 						>
@@ -251,26 +242,20 @@
 		<button
 			type="button"
 			class="bg-stripe px-4 py-2 font-semibold text-white disabled:opacity-60"
+			onclick={tryOn}
+			disabled={status !== 'live' || !selected || !!busy}
+		>
+			{busy === 'render'
+				? 'Generating your photo, about 10 s…'
+				: `Try ${selected?.name ?? 'a style'} on me`}
+		</button>
+		<button
+			type="button"
+			class="border-2 border-ink px-4 py-2 disabled:opacity-60"
 			onclick={find}
 			disabled={status !== 'live' || !!busy}
 		>
 			{busy === 'analyze' ? 'Matching…' : 'Find my match'}
-		</button>
-		<button
-			type="button"
-			class="border-2 border-ink px-4 py-2 disabled:opacity-60"
-			onclick={save}
-			disabled={status !== 'live' || !selected || !!busy}
-		>
-			{busy === 'save' ? 'Saving…' : 'Save look'}
-		</button>
-		<button
-			type="button"
-			class="border-2 border-ink px-4 py-2 disabled:opacity-60"
-			onclick={render}
-			disabled={status !== 'live' || !selected || !!busy}
-		>
-			{busy === 'render' ? 'Rendering, about 15 s…' : 'Render realistic'}
 		</button>
 	</div>
 	{#if rendersLeft !== null}<p class="mt-1 text-xs text-muted">
@@ -280,14 +265,23 @@
 
 	{#if needConsent}<div class="mt-4"><Consent onaccept={consented} /></div>{/if}
 
-	{#if renderUrl}
+	{#if result}
 		<section class="mt-5 border-t-2 border-ink pt-3" aria-labelledby="render-h">
-			<h2 id="render-h" class="font-display text-lg font-bold">Realistic render</h2>
-			<img
-				src={renderUrl}
-				alt={`${selected?.name ?? 'Chosen'} haircut rendered on your photo`}
-				class="mt-2 w-full border-2 border-ink"
-			/>
+			<h2 id="render-h" class="font-display text-lg font-bold">{resultName} on you</h2>
+			<div class="mt-2 grid grid-cols-2 gap-2">
+				<figure>
+					<img src={original} alt="You, as you are now" class="w-full border-2 border-line" />
+					<figcaption class="mt-1 text-xs text-muted">Before</figcaption>
+				</figure>
+				<figure>
+					<img
+						src={result}
+						alt={`${resultName} haircut generated on your photo`}
+						class="w-full border-2 border-ink"
+					/>
+					<figcaption class="mt-1 text-xs text-muted">After, generated by AI</figcaption>
+				</figure>
+			</div>
 		</section>
 	{/if}
 
