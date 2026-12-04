@@ -75,7 +75,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C1 | Renders run on Vertex AI in the billed project. Vertex bills through Cloud Billing, so it needs no Gemini Prepay balance. | ran (2026-12-04), 2 renders |
 | C2 | The Gemini Developer API keeps its own Prepay balance, and Cloud Billing credit does not fund it. That path returned 402 with billing linked. | ran (2026-12-04), read in docs (2026-12-04) |
 | C3 | The event gives each attendee a GCP credit, and the billing account is named "Google Devfest Depok 2026". | ran (2026-12-04), gcloud |
-| C5 | A free-tier project cannot render. Both image models returned 429 quota on 2026-12-04. | ran (2026-12-04), 2 calls |
+| C5 | Render needs a project with billing linked. On the Developer API free tier both image models returned 429 quota; Vertex returned images. | ran (2026-12-04), 2 calls |
 | C6 | The event's GCP credit pays for Vertex AI image output. | assumed |
 | C4 | Output carries a SynthID watermark. | read in docs (2026-12-04) |
 

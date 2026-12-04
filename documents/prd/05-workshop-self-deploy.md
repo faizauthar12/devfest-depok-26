@@ -36,7 +36,7 @@ Today: none. This is new; `master` holds only documents and a scaffold.
 Expected flow:
 
 1. Before the event the attendee follows the checklist: project, billing, credits, Cloud Shell, repo cloned.
-2. In the room they run `terraform apply`, then `./secrets.sh`, then `gcloud builds submit`.
+2. In the room they run `terraform apply`, then `gcloud builds submit`.
 3. They enable Google sign-in in the Firebase console and open the URL.
 4. An attendee without billing opens the presenter URL instead.
 5. After the event they run `terraform destroy`.
@@ -55,7 +55,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | ID | Requirement | Priority | Acceptance criteria |
 |---|---|---|---|
 | FR-1 | A published checklist covers project, billing, credits and Cloud Shell. The presenter explains the credit claim. | Must (proposed) | Given the checklist, when an attendee follows it, then their GCP project has billing linked and credits claimed, and Firebase added to it, before the session. |
-| FR-2 | Deploy is `terraform apply`, `./secrets.sh`, `gcloud builds submit`, one console click, open the URL. | Must (proposed) | Given a fresh project, when the deploy steps run in order, then the web URL answers and sign-in works. |
+| FR-2 | Deploy is `terraform apply`, `gcloud builds submit`, one console click, open the URL. | Must (proposed) | Given a fresh project, when the deploy steps run in order, then the web URL answers and sign-in works. |
 | FR-3 | A presenter stack from the same Terraform is the fallback. | Must (proposed) | Given the presenter project, then the same Terraform and `cloudbuild.yaml` produce the fallback stack. |
 | FR-4 | Each stack caps spend: 3 renders per user, 2 instances per service, a budget alert. | Must (proposed) | Given a deployed stack, then `max_instances` is 2 on both services and a budget alert exists. |
 | FR-5 | The README ends with `terraform destroy`. | Must (proposed) | Given the README, then its last section is `terraform destroy`. |

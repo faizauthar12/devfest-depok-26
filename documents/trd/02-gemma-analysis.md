@@ -20,7 +20,7 @@ None. New feature; nothing exists on `master`.
 | F2 | The JPEG magic bytes are checked. A body over 1 MB is refused before it is read in full. | FR-2 |
 | F3 | Measurement ratios are range-checked. Out of range is a 400. | FR-2 |
 | F4 | The prompt lists only catalog styles allowed by the filter: id, name, suited face shapes and hair types. | FR-3 |
-| F5 | The model comes from env `ANALYZE_MODEL`, default `gemma-4-26b-a4b-it`. Env `ANALYZE_FALLBACK_MODEL`, default `gemini-3.5-flash-lite`, answers when Gemma returns 503 twice. The client is `google.golang.org/genai` with `BackendGeminiAPI` and the key from the secret env var. The older `github.com/google/generative-ai-go` is deprecated and not used. | FR-4 |
+| F5 | The model comes from env `ANALYZE_MODEL`, default `gemma-4-26b-a4b-it-maas`. Env `ANALYZE_FALLBACK_MODEL`, default `gemini-3.5-flash-lite`, answers when Gemma returns 503 twice. The client is `google.golang.org/genai` with `BackendVertexAI`, location `global`, and the runtime service account. The older `github.com/google/generative-ai-go` is deprecated and not used. | FR-4 |
 | F6 | The prompt asks for JSON only and sets `ResponseMIMEType: application/json`; `ResponseSchema` is added only if `gemma-4-*` accepts it. The service parses the text, checks every enum and drops style ids not in the filtered catalog. | FR-4, FR-5 |
 | F7 | Zero valid picks or unparseable output triggers one retry. A 503 from the model triggers one retry after 2 seconds, then the same fallback model. A second failure is a 502. | FR-5 |
 | F8 | At most 3 picks return, ranked, each with a reason of 200 characters or less. | FR-4 |

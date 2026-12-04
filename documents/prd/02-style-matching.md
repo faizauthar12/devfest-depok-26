@@ -74,7 +74,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 |---|---|---|
 | C1 | Gemma 4 takes image and text and returns text only. It cannot draw. | read in docs (2026-12-04) |
 | C2 | The Gemini API key lives in Secret Manager and is read by the API service. | assumed |
-| C3 | Gemma 4 on the Gemini API is free tier only. Free tier content is used to improve Google products and reviewers may read it. | read in docs (2026-12-04) |
+| C3 | Gemma 4 runs on Vertex AI under Cloud billing, where Google does not train on customer data. Abuse monitoring may still log prompts. | read in docs (2026-12-04) |
 | C4 | Gemma 4 image requests worked on 2026-12-04 despite forum reports of 400 errors from 2026-11-01. The model often answers 503 "high demand". | ran (2026-12-04), 16 calls |
 
 ## 9. Success metrics
