@@ -73,6 +73,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C1 | Cloud Build quotas are per project, so 100 builds do not collide. | assumed |
 | C2 | Builds start before the demo block. | assumed |
 | C3 | The presenter rehearses once on a fresh project. | assumed |
+| C4 | The Google Cloud Welcome credit cannot pay for Gemini API usage, so a render needs a prepaid Gemini balance. | read in docs (2026-12-04) |
 
 ## 9. Success metrics
 
@@ -87,7 +88,7 @@ In scope: the requirements above, built on branch `final`. Out of scope: the non
 
 | Milestone | Date | Owner | Status |
 |---|---|---|---|
-| Event | TBD | Presenter | open |
+| Event | 2026-12-05, 08:30 to 16:30 WIB, Gedung Dibaleka 2, Balaikota Depok (the venue changed from FT UI) | Presenter | read online (2026-12-04) |
 | Checklist and credit-claim guide sent to attendees | TBD | Presenter | open |
 | Code freeze on `final` | TBD | Presenter | open |
 | Rehearsal on a fresh project | TBD | Presenter | open |
@@ -115,3 +116,4 @@ In scope: the requirements above, built on branch `final`. Out of scope: the non
 | 10-30 | Architecture: PRD and TRD diagrams; `master` versus `final`. |
 | 30-45 | Live demo on the presenter stack: filter, match, save, render. |
 | 45-60 | Deploy, then `terraform destroy`. |
+| Q5 | The event is the day after this PRD was written and nothing is built. Which parts ship by then? | Presenter | open |

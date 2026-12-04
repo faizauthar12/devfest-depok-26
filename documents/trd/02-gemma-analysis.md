@@ -104,6 +104,8 @@ Nothing has run yet; every check below is planned. SDK call shapes were read in 
 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
-| 1 | `gemma-4-26b-a4b-it` and `gemma-4-31b-it` accept an image on the Gemini API. | read in docs (2026-12-04) | One real call with a key | Presenter | open |
-| 2 | `gemma-4-*` supports a native response schema. Go validation stays either way. | assumed | One real call with `ResponseSchema` set | Presenter | open |
-| 3 | The rate limit resets on restart. Accepted for a workshop. | assumed | None, a decision | Presenter | open |
+| 1 | `gemma-4-26b-a4b-it` and `gemma-4-31b-it` accept an image on the Gemini API. Forum reports say image requests returned 400 INVALID_ARGUMENT from 2026-11-01, with no fix found. | read in docs (2026-12-04), conflicts with a forum thread | One real call with a key and a small JPEG | Presenter | open |
+| 2 | If Gemma rejects images, another model must read the photo, such as `gemini-3.1-flash-lite`, which is on the free tier. | read online (2026-12-04) | One real call to that model | Presenter | open |
+| 3 | Structured output lists Gemma 4 26B A4B IT in the Vertex docs. The Gemini API page for Gemma does not say. JSON mode without a schema is only a strong hint, so Go validation and one retry stay. | read in docs (2026-12-04) | One real call with `ResponseSchema` set | Presenter | open |
+| 4 | Gemma 4 on the Gemini API is free tier only, so Google may use the photo to improve its products (PRD-03 C4). | read in docs (2026-12-04) | None, an accepted cost; the consent line says it | Presenter | open |
+| 5 | The rate limit resets on restart. Accepted for a workshop. | assumed | None, a decision | Presenter | open |

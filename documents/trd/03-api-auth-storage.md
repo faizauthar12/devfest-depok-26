@@ -113,6 +113,6 @@ Nothing has run yet; every check below is planned. Firebase Admin calls were rea
 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
-| 1 | The API hides expired looks; Firestore TTL deletes them later. | assumed | Measure the TTL delay after apply | Presenter | open |
+| 1 | Firestore TTL deletes expired documents typically within 24 hours, and expired documents still appear in queries until then. So the API must hide them. | read in docs (2026-12-04) | Measure the delay after apply | Presenter | open |
 | 2 | An abandoned object is removed only at 7 days by the bucket rule. | assumed | Check the lifecycle rule after apply | Presenter | open |
 | 3 | Tokens are not checked for revocation; a disabled user keeps access until the token expires. | read in docs (2026-12-04) | None, an accepted risk | Presenter | open |

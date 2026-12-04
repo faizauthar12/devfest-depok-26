@@ -58,7 +58,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | FR-1 | Only a signed-in user can analyse, save, render, list or delete. | Must (proposed) | Given no token, when any `authUser` route is called, then the API answers 401. |
 | FR-2 | A user sees only their own looks. | Must (proposed) | Given user A's look id, when user B asks for it, then the API answers 404. |
 | FR-3 | Only a frame the user taps is sent. Camera video never leaves the browser. | Must (proposed) | Given the camera runs, then no frame is sent until the user taps Find my match, Save or Render. |
-| FR-4 | Consent is recorded before the first analyse or save. Without it the app asks again. | Must (proposed) | Given no consent record, when the user taps Save, then the consent line shows first and the call is refused with 403 until accepted. |
+| FR-4 | Consent is recorded before the first analyse or save. Without it the app asks again. The consent line says photos sent for analysis may be used by Google to improve its products. | Must (proposed) | Given no consent record, when the user taps Save, then the consent line shows first and the call is refused with 403 until accepted. The line names that use. |
 | FR-5 | Looks and images expire after 7 days. The value is a Terraform variable. | Must (proposed) | Given a look older than the retention value, then the API treats it as not found and storage removes it. |
 | FR-6 | Delete one and delete all remove the record and its images. | Must (proposed) | Given Delete all, then the list is empty and the bucket has no objects under the user's path. |
 
@@ -77,6 +77,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C1 | Firebase Auth issues the identity. | assumed |
 | C2 | The Google provider needs one console click, because Terraform cannot create its OAuth client. | assumed |
 | C3 | Firestore TTL deletes late, so the API also ignores expired looks. | assumed |
+| C4 | Photos sent to Gemma 4 go to a free-tier service, so Google may use them to improve its products. Paid-tier image models state the opposite. | read in docs (2026-12-04) |
 
 ## 9. Success metrics
 

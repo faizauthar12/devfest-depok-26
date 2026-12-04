@@ -107,8 +107,9 @@ Nothing has run yet; every check below is planned.
 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
-| 1 | The Cloud Run URL format used for the authorized domain. | assumed | Compare `gcloud run services describe` with the computed URL in rehearsal | Presenter | open |
-| 2 | Terraform cannot create the Google sign-in OAuth client. | assumed | Read the provider docs in Context7 before `final` | Presenter | open |
-| 3 | The total deploy time fits 15 minutes. | assumed | Stopwatch on a fresh project; write the result into section 8 | Presenter | open |
-| 4 | State is local. A GCS backend is the upgrade if a stack is kept. | assumed | None, a decision | Presenter | open |
-| 5 | Alerts beyond the budget are not planned. | assumed | None, a decision | Presenter | open |
+| 1 | The deterministic URL `https://SERVICE_NAME-PROJECT_NUMBER.REGION.run.app` is documented. It exists only when the DNS label is 63 characters or fewer. | read in docs (2026-12-04) | Compare with `gcloud run services describe` on a fresh project | Presenter | open |
+| 2 | Terraform can enable Google sign-in with `google_identity_platform_default_supported_idp_config`, but it needs a hand-made OAuth client id and secret (the secret would enter state) and the Blaze plan. The Firebase console click needs neither. | read in docs (2026-12-04) | None, a decision: keep the console click | Presenter | open |
+| 3 | nginx gzips `application/wasm`, so first load stays near 8.8 MB (TRD-01 N3). | assumed | `curl -I -H 'Accept-Encoding: gzip'` on the web URL | Presenter | open |
+| 4 | The total deploy time fits 15 minutes. | assumed | Stopwatch on a fresh project; write the result into section 8 | Presenter | open |
+| 5 | State is local. A GCS backend is the upgrade if a stack is kept. | assumed | None, a decision | Presenter | open |
+| 6 | Alerts beyond the budget are not planned. | assumed | None, a decision | Presenter | open |

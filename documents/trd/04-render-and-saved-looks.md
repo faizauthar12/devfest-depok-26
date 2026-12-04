@@ -100,6 +100,6 @@ Nothing has run yet; every check below is planned. SDK call shapes were read in 
 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
-| 1 | Claimed credits cover Gemini API image output. | assumed | Run one render on a fresh claimed project and read the billing report | Presenter | open |
-| 2 | `gemini-3.1-flash-lite-image` returns an inline image for an edit prompt. | read in docs (2026-12-04) | One real render with a key | Presenter | open |
+| 1 | Welcome and free-trial credit cannot pay for Gemini API image output. A render needs a prepaid Gemini balance of $5 or more. | read in docs (2026-12-04) | Ask the organizer which credit the ticket includes | Organizer | open |
+| 2 | `gemini-3.1-flash-lite-image` returns an inline image for an edit prompt. | read in docs (2026-12-04) | One real render with a paid key | Presenter | open |
 | 3 | One render per look. A second needs a product decision. | assumed | None, a decision | Presenter | open |
