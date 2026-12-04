@@ -1,8 +1,8 @@
 # Hairstyle try-on: DevFest Depok 2026 workshop
 
-A live hairstyle filter in the browser camera. Gemma reads the face and picks styles from a fixed catalog. An image model can render one realistic result. Svelte frontend, Go backend, Terraform on GCP.
+Browser camera app that overlays hairstyles on your face. Gemma 4 reads the face and picks from a fixed catalog; an image model renders one photo. Svelte, Go and Terraform on GCP.
 
-Design lives in [documents/](documents/README.md). This branch (`master`) holds the documents and a scaffold only. The finished system is on `final`.
+Design lives in [documents/](documents/README.md); diagrams in [architecture](documents/architecture.md). This branch (`master`) holds the documents and a scaffold only. The finished system is on `final`.
 
 ## Before the workshop
 
