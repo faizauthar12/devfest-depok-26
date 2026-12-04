@@ -200,7 +200,7 @@
 			</div>
 		{:else if !faceFound}
 			<p class="absolute bottom-2 left-2 bg-paper px-2 py-1 text-sm text-ink" role="status">
-				Looking for your face… face the camera in good light.
+				Face not found. Face the camera in good light.
 			</p>
 		{/if}
 	</div>
