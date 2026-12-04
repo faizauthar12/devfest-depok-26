@@ -1,13 +1,13 @@
 # PRD-04: Saved looks and realistic render
 
-Status: draft · Last updated: 2026-12-04
+Status: in build · Last updated: 2026-12-04
 Owner: Muhammad Alfaiz Khisma Authar (presenter)
 Source: workshop planning session, 2026-12-04
 Related: TRD `../trd/04-render-and-saved-looks.md`
 
 ## 1. Overview
 
-A user can save a look: a snapshot of the live overlay and the analysis. They can ask for one realistic render of a style on their own photo. Each user gets 3 renders.
+A user picks a style and taps once. The app saves the camera photo as a look and generates the same photo with that haircut. Each user gets 5 generated photos, and one stack stops at 300 a day.
 
 ## 2. Problem
 
@@ -19,7 +19,7 @@ The live filter is flat and cartoonish. People want one realistic picture to jud
 |---|---|
 | G1. save and list looks | NG1. more than one render per look |
 | G2. render realistic on request | NG2. sharing |
-| G3. 3 renders per user | NG3. editing a render |
+| G3. 5 generated photos per user, 300 a day per stack | NG3. editing a render |
 | G4. a failed render costs nothing | NG4. video |
 
 ## 4. Users
@@ -75,7 +75,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C1 | Renders run on Vertex AI in the billed project. Vertex bills through Cloud Billing, so it needs no Gemini Prepay balance. | ran (2026-12-04), 2 renders |
 | C2 | The Gemini Developer API keeps its own Prepay balance, and Cloud Billing credit does not fund it. That path returned 402 with billing linked. | ran (2026-12-04), read in docs (2026-12-04) |
 | C3 | The event gives each attendee a GCP credit, and the billing account is named "Google Devfest Depok 2026". | ran (2026-12-04), gcloud |
-| C5 | A free-tier project cannot render. Both image models returned 429 quota on 2026-12-04. | ran (2026-12-04), 2 calls |
+| C5 | Render needs a project with billing linked. On the Developer API free tier both image models returned 429 quota; Vertex returned images. | ran (2026-12-04), 2 calls |
 | C6 | The event's GCP credit pays for Vertex AI image output. | assumed |
 | C4 | Output carries a SynthID watermark. | read in docs (2026-12-04) |
 
@@ -102,3 +102,5 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 |---|---|---|---|
 | Q1 | Does the Devfest credit cover Vertex AI image output? The presenter assumes it does not matter: the workshop shows how a product is built end to end. | Presenter | closed |
 | Q2 | Who pays for renders: each attendee's own credit, the presenter stack only, or no render at all? | Presenter | open |
+| Q4 | Built. A deployed render returned a 33 KB JPEG and the third render left 0 of 3. A render of a real face is not judged. | Presenter | open |
+| Q5 | The generated photo is the main feature. Each try saves a look and spends one of 5 photos. One stack stops at 300 photos a day, about $10, because anyone with a Google account can sign in. | Presenter | closed |

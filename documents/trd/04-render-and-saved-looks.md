@@ -1,7 +1,7 @@
 # TRD-04: Render and saved looks
 
-Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
-Code: `internal/api/api_looks.go`, `internal/services/look_service.go`, `internal/services/render_service.go`, `internal/repositories/look_repository.go`, `frontend/src/routes/looks/` (planned)
+Status: built on `final`, deployed to `faiz-devfest-depok-26` · Last verified: 2026-12-04
+Code: `internal/api/api_looks.go`, `internal/services/look_service.go`, `internal/services/render_service.go`, `internal/repositories/`, `frontend/src/routes/looks/`
 Source: PRD `../prd/04-saved-looks-render.md`
 
 ## 1. Purpose and scope
@@ -10,7 +10,7 @@ Save a look, render a realistic image, count renders, delete. Out of scope: rout
 
 ## 2. How it works today
 
-None. New feature; nothing exists on `master`.
+Built. One tap on "Try <style> on me" freezes the camera frame, saves it as a look, and asks the image model for the same photo with the chosen haircut. The page shows before and after side by side. `renderService` owns the counter, the model call and the stored JPEG.
 
 ## 3. Requirements
 
@@ -18,8 +18,8 @@ None. New feature; nothing exists on `master`.
 |---|---|---|
 | F1 | `POST /api/looks` takes the snapshot JPEG, `styleId` and the analysis. It checks consent and the catalog id. | FR-1 |
 | F2 | The first analyse or save records `consentAt`. A call without prior consent is a 403001. | FR-1 |
-| F3 | `POST /api/looks/{id}/render` sends the user's plain camera frame and the style text to Vertex AI, location `global`, with the runtime service account's credentials. Default `gemini-nano-banana-2.1`; env `IMAGE_MODEL` changes it; `gemini-3.1-flash-lite-image` is the faster, smaller swap. The image is read from the response part's `inlineData`; a response with no inline part counts as a refusal. | FR-2 |
-| F4 | The render counter is a Firestore transaction (`RunTransaction` in `cloud.google.com/go/firestore`; the Admin SDK only hands out that client) on `users/{uid}.renders`. At 3 it returns 429002. | FR-3 |
+| F3 | `POST /api/looks/{id}/render` sends the user's plain camera frame and the style text to Vertex AI, location `global`, with the runtime service account's credentials. The model is `gemini-3.1-flash-lite-image`, about $0.034 per photo; env `IMAGE_MODEL` overrides it. The image is read from the response part's `inlineData`; a response with no inline part counts as a refusal. | FR-2 |
+| F4 | The render counter is a Firestore transaction (`RunTransaction` in `cloud.google.com/go/firestore`; the Admin SDK only hands out that client) on `users/{uid}.renders` and `renderDays/{UTC date}.count`, both in one transaction. At 5 per user it returns 429002. At 300 a day across all users it returns 429003. | FR-3 |
 | F5 | The counter is taken before the model call. A failed or refused call gives it back and the UI says "Render failed, live preview still works". | FR-4 |
 | F6 | The render is stored as `render.jpg` and `hasRender` is set. A look has at most one render. | FR-5 |
 | F7 | Delete does not reset `renders`. | FR-3 |
@@ -56,7 +56,7 @@ Key decisions:
 
 - **Plain frame, not the overlay.** An overlay in the input confuses the model; the text names the style.
 - **Count first, give back on failure.** Counting after lets two parallel clicks pass the cap. The price is one lost render if the process dies between take and give-back.
-- **Cap by uid.** It protects one owner's credits. There is no global counter.
+- **Two caps.** Five per uid for life, and 300 a UTC day for the whole stack. Sign-in is open to any Google account, so only the daily cap bounds the bill, at about $10 a day.
 - **Delete keeps the count.** Otherwise delete-and-retry would defeat the cap.
 - **Multi-document writes use `Transact`.** The counter and the look update never run as loose writes.
 
@@ -72,7 +72,8 @@ Key decisions:
 | 403001 | 403 | No consent |
 | 404001 | 404 | Look not found or not yours |
 | 413001 | 413 | Body over 1 MB |
-| 429002 | 429 | Render cap reached |
+| 429002 | 429 | The user's 5 generated photos are used |
+| 429003 | 429 | The stack's 300 photos for this UTC day are used |
 | 502002 | 502 | Image model failed or refused |
 
 ## 6. Failure modes and limits
@@ -90,13 +91,13 @@ A render is the user's own frame sent to the Gemini API on a tap. Objects are pr
 
 ## 8. Verification
 
-Render calls ran 2026-12-04. The Gemini Developer API failed with 429 on a free-tier key and 402 on a billed key. Vertex AI returned images on the billed project.
+Ran 2026-12-05: service tests pass at 100% coverage with race detection. They cover the per-user cap, the daily cap stopping a third user, a new UTC day starting a new count, and a failed render giving both counts back.
 
-No image came back. Everything else below is planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; go-genai's own examples still name `gemini-2.5-flash-image`, which Google lists as retiring on 2027-03-15.
+Repository tests ran on the Firestore emulator: the daily cap is shared by every user, a refused take spends nothing, and eight parallel users get exactly three photos at a cap of three.
 
-- `go test ./...` with a fake store and fake model: three renders pass, the fourth is 429002, a failed call restores the count, two goroutines at count 2 allow one.
-- One real render on the Gemini API before `final` is tagged.
-- Credit coverage of Gemini API image output is unverified.
+Ran on the deployed API: one render returned `rendersLeft` 4 and an 80 KB JPEG, and `renderDays/2026-12-04` read 1. The 429003 path was not triggered live, because that needs 300 real photos.
+
+Not run: a render judged on the presenter's own face. The price was read on the Vertex pricing page, not on a billing report.
 
 ## 9. Open items
 
@@ -106,3 +107,12 @@ No image came back. Everything else below is planned. SDK call shapes were read 
 | 2 | The Gemini Developer API path still returns 402 on the billed key because it needs its own Prepay balance. The Vertex path avoids it. A region `us-central1` call returned 404 for `gemini-3.1-flash-lite-image`, so use `global`. | ran (2026-12-04), 4 calls | None, a decision: use Vertex | Presenter | closed |
 | 4 | Vertex output size varies: 43 KB JPEG against 867 KB PNG. The API recompresses to JPEG, capped at 400 KB, before it stores `render.jpg`. | ran (2026-12-04), 2 images | None, a decision | Presenter | closed |
 | 3 | One render per look. A second needs a product decision. | assumed | None, a decision | Presenter | open |
+| 7 | The render counter is per user and counts attempts that reached the model. A failure before the model call does not spend one. | ran (2026-12-04), tests | None | Presenter | closed |
+| 8 | The image model is `gemini-3.1-flash-lite-image`: 3 to 6 s and about $0.034 per photo. `gemini-nano-banana-2.1` was three times slower and its price was not looked up, so it is not offered. | ran (2026-12-04), 4 renders; price read in docs (2026-12-05) | None | Presenter | closed |
+| 9 | The page shows before and after side by side after a try, and keeps the look in My looks. | ran (2026-12-04), deployed | None | Presenter | closed |
+| 10 | The render prompt uses the style's `description` from the catalog and tells the model to change only the hair. On a CC0 portrait four styles came back as photographs with the face, teeth, shirt, hand and background unchanged. | ran (2026-12-04), 4 renders and 1 deployed render | None | Presenter | closed |
+| 11 | Weak spots seen: long hair on a short-haired man looks a little like a cutout, hair colour drifts cooler, and a quiff kept the sides longer than asked. Identity on the presenter's own face is not checked. | ran (2026-12-04), image review | Try all 12 styles on your own face | Presenter | open |
+| 12 | The cap is 5 generated photos per user for life, set as `rendersPerUser` in `backend/cmd/main.go`. `scripts/reset_renders.py <project> <email>` sets one user back to 0. | ran (2026-12-05), script run once | None | Presenter | closed |
+| 13 | Cost is almost all generated photos. One photo is about $0.034 and its input image about $0.0003, so 5 per user is about $0.17 and 300 a day is about $10. Cloud Run has no minimum instances. | read in docs (2026-12-05) | Read the billing report after the event | Presenter | open |
+| 14 | The daily count is keyed by UTC date, so it resets at 07:00 in Jakarta. The message says "Try again tomorrow", which is off by up to seven hours. | read in code | None, accepted | Presenter | closed |
+| 15 | Decided against: a registry cleanup policy and a second budget alert. Images grow about 60 MB a build, and an alert does not stop spend. | ran (2026-12-05), measured 406 MB in 13 images | None, a decision | Presenter | closed |

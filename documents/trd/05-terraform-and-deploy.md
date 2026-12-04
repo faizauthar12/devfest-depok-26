@@ -1,7 +1,7 @@
 # TRD-05: Terraform and deploy
 
-Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
-Code: `terraform/*.tf`, `terraform/secrets.sh`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf.template`, `cloudbuild.yaml` (planned)
+Status: built on `final`, deployed to `faiz-devfest-depok-26` · Last verified: 2026-12-04
+Code: `terraform/*.tf`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf.template`, `cloudbuild.yaml` 
 Source: PRD `../prd/05-workshop-self-deploy.md`
 
 ## 1. Purpose and scope
@@ -10,17 +10,17 @@ How an empty GCP project becomes a running stack. Terraform is split one file pe
 
 ## 2. How it works today
 
-None. New feature; nothing exists on `master`.
+Built and applied on `faiz-devfest-depok-26`: 22 resources created, none destroyed. Two Cloud Run services run: `devfest-api` and `devfest-web`. Both deployed through `cloudbuild.yaml`.
 
 ## 3. Requirements
 
 | ID | Requirement | PRD |
 |---|---|---|
 | F1 | One billed GCP project per attendee, with Firebase added to it. Variables: `project_id`, `region` (default `asia-southeast1`), `budget_amount`, `billing_account` (optional), `retention_days` (default 7). | FR-2 |
-| F2 | Enable only the APIs in use: `run`, `cloudbuild`, `artifactregistry`, `secretmanager`, `firestore`, `apikeys`, `generativelanguage`, `aiplatform`, `identitytoolkit`, `billingbudgets`. Never disable on destroy. | FR-2 |
+| F2 | Enable only the APIs in use: `run`, `cloudbuild`, `artifactregistry`, `firestore`, `aiplatform`, `identitytoolkit`, `billingbudgets`, `cloudbilling`. Never disable on destroy. | FR-2 |
 | F3 | One `<service>.tf` per GCP service; no `main.tf`, no modules. Names use `_`; values humans see use `-`. | FR-2 |
-| F4 | Terraform creates: Artifact Registry repo, bucket with a lifecycle rule, Firestore with a TTL policy on `expiresAt`, secret shell `gemini-api-key`, runtime and build service accounts. | FR-2 |
-| F5 | Secret values never enter state. `secrets.sh` creates the restricted API key with `gcloud` and adds a secret version. | FR-2 |
+| F4 | Terraform creates: Artifact Registry repo, bucket with a lifecycle rule, Firestore with a TTL policy on `expiresAt`, runtime and build service accounts with their roles. | FR-2 |
+| F5 | No API key and no secret exist. The runtime service account calls Vertex AI, so nothing secret enters state, Git or the build. | FR-2 |
 | F6 | Cloud Run services are created by the first `cloudbuild.yaml` deploy, not by Terraform. | FR-2 |
 | F7 | `devfest-web` and `devfest-api` are public; every API call is token checked. Both run with `max_instances = 2`. | FR-4 |
 | F8 | nginx proxies `/api/` to the API URL and serves `/config.json` from the Firebase web config. | FR-2 |
@@ -37,8 +37,7 @@ None. New feature; nothing exists on `master`.
 ```mermaid
 flowchart LR
     TF[terraform apply] --> P[APIs, registry, bucket, Firestore, accounts, secret shell]
-    P --> SH[secrets.sh: API key into Secret Manager]
-    SH --> CB[gcloud builds submit: build api and web, deploy both]
+    P --> CB[gcloud builds submit: build api and web, deploy both]
     CB --> CK[Console: enable Google sign-in]
     CK --> U[Open the web URL]
 ```
@@ -53,10 +52,9 @@ flowchart LR
 Order matters:
 
 1. `terraform apply`.
-2. `./secrets.sh <project_id>`.
-3. `gcloud builds submit` with `cloudbuild.yaml` and the substitutions from `terraform output` (full command in section 4).
-4. Enable the Google provider in Firebase Authentication.
-5. Open `web_url`.
+2. `gcloud builds submit` with `cloudbuild.yaml` and the substitutions from `terraform output` (full command in section 5).
+3. Enable the Google provider in Firebase Authentication.
+4. Open `web_url`.
 
 Key decisions:
 
@@ -71,8 +69,9 @@ Key decisions:
 
 ```sh
 cd terraform && terraform init && terraform apply -var project_id=<id>
-./secrets.sh <id>
 gcloud builds submit --config cloudbuild.yaml --project <id> --substitutions "$(terraform output -raw build_substitutions)" .
+gcloud run services delete devfest-web --region asia-southeast1 --project <id> --quiet
+gcloud run services delete devfest-api --region asia-southeast1 --project <id> --quiet
 terraform destroy -var project_id=<id>
 ```
 
@@ -80,13 +79,7 @@ Outputs: `web_url`, `api_url`, `firebase_console_url`, `build_substitutions`. Ch
 
 ### Accounts and keys
 
-Gemini API key, in AI Studio:
-
-1. Sign in at `aistudio.google.com` with a personal Google account and accept the terms.
-2. Import the GCP project (Dashboard, Projects, Import projects), then open API keys and choose Create API key under that project.
-3. Keys made in AI Studio are restricted to the Gemini API by default. An unrestricted key is rejected.
-4. Gemma 4 and the Gemini Flash-Lite models are free tier and need no billing. The image models need billing on the project.
-5. `secrets.sh` stores the key in Secret Manager. Never put it in the frontend or in Git.
+No API key is needed. Models run on Vertex AI under the runtime service account and bill through Cloud Billing.
 
 Firebase, in the console (the same billed project, non-production, no Terraform):
 
@@ -101,42 +94,50 @@ Firebase, in the console (the same billed project, non-production, no Terraform)
 | Case | Behavior |
 |---|---|
 | Billing not linked | Apply fails on the first API; the checklist catches it. |
-| API key step fails | The secret has no version; the API service fails to start with a clear log line. |
 | Sign-in click skipped | The page loads and sign-in errors; the checklist lists it. |
 | Org policy blocks public Cloud Run | Deploy succeeds, the URL answers 403; use the fallback URL. |
-| Secret rotated | Add a version, then deploy a new revision; the secret is read at start. |
+| Vertex returns 403 | The runtime account lacks `aiplatform.user`; check IAM, then retry. |
 
 ## 7. Security and privacy
 
-Least roles. The runtime account gets `aiplatform.user`, `datastore.user`, object admin on one bucket and `secretAccessor` on one secret. The build account gets registry writer, `run.admin` and `actAs` on the runtime account. The API key is restricted to `generativelanguage.googleapis.com`.
+Least roles. The runtime account gets `aiplatform.user`, `datastore.user` and object admin on one bucket. The build account gets registry writer, `run.admin` and `actAs` on the runtime account.
 
 Do not `apply` or `push` unless asked.
 
 ## 8. Verification
 
-Nothing has run yet; every check below is planned.
+Ran 2026-12-04: `terraform validate`, `plan` (21 to create), `apply` (22 added, 0 destroyed) and four Cloud Build runs. After the fixes below the live web service serves the app at `/`, both model files, the gzipped WASM and `/config.json`, and `/api/` reaches the API.
 
-- `terraform fmt -check -recursive`, `terraform validate` and `terraform plan` on the presenter project.
-- Rehearse on a fresh project and record apply, build and click times here. Not done yet.
-- The presenter stack is a normal run of this same code.
+Ran on the live stack: the 11 step API check in `scripts/smoke.py` passes, with a real Firebase ID token.
+
+`terraform plan -destroy` ran on 2026-12-05 and lists 22 resources to destroy with no error. A real destroy has not run.
+
+Not run: a fresh project from zero, the 15 minute deploy budget, a real sign-in in a browser, a phone.
 
 ## 9. Open items
 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
-| 1 | The deterministic URL `https://SERVICE_NAME-PROJECT_NUMBER.REGION.run.app` is documented. It exists only when the DNS label is 63 characters or fewer. | read in docs (2026-12-04) | Compare with `gcloud run services describe` on a fresh project | Presenter | open |
+| 1 | Cloud Run printed `https://devfest-web-z7yv22e7xq-as.a.run.app`, not the documented `SERVICE-PROJECT_NUMBER.REGION.run.app` form. Read `status.url` and never build the URL by hand. | ran (2026-12-04) | None, the build reads `status.url` | Presenter | closed |
 | 2 | Terraform can enable Google sign-in with `google_identity_platform_default_supported_idp_config`, but it needs a hand-made OAuth client id and secret (the secret would enter state) and the Blaze plan. The Firebase console click needs neither. | read in docs (2026-12-04) | None, a decision: keep the console click | Presenter | open |
-| 3 | nginx gzips `application/wasm`, so first load stays near 8.8 MB (TRD-01 N3). | assumed | `curl -I -H 'Accept-Encoding: gzip'` on the web URL | Presenter | open |
+| 3 | nginx gzips `application/wasm`: the live response carries `content-encoding: gzip`. First load stays near 8.8 MB (TRD-01 N3). | ran (2026-12-04), HEAD request | None | Presenter | closed |
 | 4 | The total deploy time fits 15 minutes. | assumed | Stopwatch on a fresh project; write the result into section 8 | Presenter | open |
 | 5 | State is local. A GCS backend is the upgrade if a stack is kept. | assumed | None, a decision | Presenter | open |
 | 6 | Alerts beyond the budget are not planned. | assumed | None, a decision | Presenter | open |
-| 7 | The AI Studio key (prefix `AQ.`) works for text on Gemma and `gemini-3.5-flash-lite`, but it is not a key in `faiz-devfest-depok-26`: `gcloud services api-keys list` shows only the Firebase browser key. So `secrets.sh` should create its own key with `gcloud services api-keys create`, as item 15 shows. | ran (2026-12-04), 2 checks | Replace the AI Studio key in `.secrets.md` after the Prepay balance exists | Presenter | open |
+| 7 | Superseded: the AI Studio key is not used. All model calls go through Vertex with the runtime service account. | ran (2026-12-04) | None | Presenter | closed |
 | 8 | Authentication is set up in `faiz-devfest-depok-26` (project number 955921663793, support email set). Google is enabled. `createAuthUri` answers 200, and authorized domains are `localhost`, `faiz-devfest-depok-26.firebaseapp.com` and `faiz-devfest-depok-26.web.app`. The Cloud Run host is not yet in the list. | ran (2026-12-04), 3 probes | Add the `web_url` host after the first deploy | Presenter | open |
 | 9 | Firestore in `faiz-devfest-depok-26` answers 403 PERMISSION_DENIED with the web key. It stays unused on purpose: data lives in `project_id`. | ran (2026-12-04), 2 probes | None, a decision | Presenter | closed |
 | 10 | Billing is linked: `faiz-devfest-depok-26` uses open account `01F4D2-058B4D-3F4EB2` ("Google Devfest Depok 2026", IDR, you hold `billing.admin`). Cloud Run, Cloud Build, Secret Manager and Artifact Registry can be used. One project now holds Firebase and the app, so the Spark split is gone. | ran (2026-12-04), 6 gcloud calls | None | Presenter | closed |
-| 13 | These APIs are enabled on the project: `run`, `cloudbuild`, `artifactregistry`, `secretmanager`, `firestore`, `apikeys`, `generativelanguage`, `identitytoolkit`, `billingbudgets`, `cloudbilling`. Terraform must keep enabling them with `disable_on_destroy = false`. | ran (2026-12-04), `gcloud services list` | Re-run after `terraform apply` | Presenter | closed |
+| 13 | The APIs in F2 are what Terraform enables with `disable_on_destroy = false`. `terraform plan` on `faiz-devfest-depok-26` shows them and 13 other resources to create, none to destroy. | ran (2026-12-04), plan | Re-run after `terraform apply` | Presenter | closed |
 | 14 | A budget `Firebase Project faiz-devfest-depok-26` already exists on the account at 100,000 IDR a month, counting credits. Terraform's budget would add a second one. | ran (2026-12-04), Budgets API | Decide: reuse it, or create a smaller one for the render cost | Presenter | open |
-| 15 | A key made with `gcloud services api-keys create` works for model listing and returns 402 on `generateContent`, because the Developer API wants a Prepay balance. Use Vertex with the service account instead, and keep the free-tier key only for Gemma and Flash-Lite analysis. | ran (2026-12-04), 4 calls | None, a decision | Presenter | closed |
-| 16 | `aiplatform.googleapis.com` is enabled and Vertex calls with the project owner's token worked. The Cloud Run runtime service account needs `roles/aiplatform.user`. Accepted as untested until the first deploy. | ran (2026-12-04), enable and 17 calls | Fix on first deploy if the call returns 403 | Presenter | open |
+| 15 | Closed: the Developer API wants a Prepay balance (402 on `generateContent`), so the app uses Vertex only. | ran (2026-12-04), 4 calls | None | Presenter | closed |
+| 16 | `aiplatform.googleapis.com` is enabled and Vertex calls with the project owner's token worked. The Cloud Run runtime service account needs `roles/aiplatform.user`. A deployed render and analyze call both returned 200 under that account. | ran (2026-12-04), 17 calls and a deployed run | None | Presenter | closed |
 | 11 | Firebase Authentication on Spark has no daily active user limit unless the project is upgraded to Identity Platform (then 3,000 per day). 100 attendees fit either way. Sign-in creation is limited to 100 accounts per hour per IP, and venue wifi may share one IP. | read in docs (2026-12-04) | Watch for `auth/too-many-requests` at rehearsal | Presenter | open |
-| 12 | The backend verifies tokens against `FIREBASE_PROJECT_ID` with no credentials. Public certificates need none, but this was not run. | assumed | Call `VerifyIDToken` from Cloud Run with a real token | Presenter | open |
+| 12 | The backend verifies tokens against `FIREBASE_PROJECT_ID` with no credentials. A real token was accepted from Cloud Run. | ran (2026-12-04), 11 calls | None | Presenter | closed |
+| 17 | The first web deploy failed: the build account had no `actAs` on the default compute account. `deploy-web` now passes `--service-account` with the runtime account, as `deploy-api` does. | ran (2026-12-04) | None | Presenter | closed |
+| 18 | The nginx image shows its own welcome page at `/` unless `index.html` is deleted and `index 200.html` is set. A status check passed while the wrong page served, so checks must read the body. | ran (2026-12-04) | Check the page title after every web build | Presenter | closed |
+| 19 | Model files fetched with `ADD <url>` had mode 600 and returned 403 from nginx. `chmod -R a+rX` fixes it, and `ADD --chmod` fails on Cloud Build because it needs BuildKit. | ran (2026-12-04) | Check both model files after every web build | Presenter | closed |
+| 20 | `signJwt` needs `iam.serviceAccountTokenCreator`, which the project owner lacks by default. `scripts/smoke.py` needs it granted on `firebase-adminsdk-fbsvc` for the run, then removed. | ran (2026-12-04) | None | Presenter | closed |
+| 21 | The web host was added to Firebase authorized domains by API call. Each attendee project needs the same step after its first deploy. | ran (2026-12-04) | Add to the checklist | Presenter | closed |
+| 22 | `terraform destroy` does not remove `devfest-web` or `devfest-api`. Cloud Build creates them, so they are not in state (0 Cloud Run resources of 22). Delete both with `gcloud run services delete` first, or they keep running. | ran (2026-12-05), `plan -destroy` and `state list` | Run the full teardown once and record the result | Presenter | open |
+| 23 | After a destroy, the `(default)` Firestore database id cannot be reused for about 5 minutes, so a re-apply must wait. The Cloud Build source bucket `<project>_cloudbuild` is also left behind. | read in docs (2026-12-05); bucket seen in build logs | Check both on the first real teardown | Presenter | open |

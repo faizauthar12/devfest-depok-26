@@ -1,6 +1,6 @@
 # PRD-03: Account and privacy
 
-Status: draft · Last updated: 2026-12-04
+Status: in build · Last updated: 2026-12-04
 Owner: Muhammad Alfaiz Khisma Authar (presenter)
 Source: workshop planning session, 2026-12-04
 Related: TRD `../trd/03-api-auth-storage.md`
@@ -77,7 +77,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C1 | Firebase Auth issues the identity. | assumed |
 | C2 | The Google provider needs one console click, because Terraform cannot create its OAuth client. | assumed |
 | C3 | Firestore TTL deletes late, so the API also ignores expired looks. | assumed |
-| C4 | Photos sent to Gemma 4 go to a free-tier service, so Google may use them to improve its products. Paid-tier image models state the opposite. | read in docs (2026-12-04) |
+| C4 | Photos go to Vertex AI, where Google states it does not train on customer data without permission. Abuse monitoring may log prompts. | read in docs (2026-12-04) |
 | C5 | Sign-in, Firestore and the bucket sit in one billed project. Firestore TTL deletes need billing, which is now linked. | read in docs (2026-12-04), ran (2026-12-04) |
 
 ## 9. Success metrics
@@ -102,3 +102,4 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|
 | Q1 | Does the consent text need an Indonesian version? | Presenter | open |
+| Q5 | Built. Consent gate, token guard, delete one and delete all pass on the deployed API with a real token. A real Google sign-in in a browser has not run. The web host is in Firebase authorized domains. | Presenter | open |

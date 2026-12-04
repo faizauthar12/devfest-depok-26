@@ -9,7 +9,7 @@ A PRD says what we are building, for whom, and how we will know it worked. It st
 | 01 | [Try-on filter](01-tryon-filter.md) | [TRD-01](../trd/01-camera-and-overlay.md) | A live hairstyle on your own head in the camera |
 | 02 | [Style matching](02-style-matching.md) | [TRD-02](../trd/02-gemma-analysis.md) | Gemma reads the face and ranks catalog styles |
 | 03 | [Account and privacy](03-account-privacy.md) | [TRD-03](../trd/03-api-auth-storage.md) | Google sign-in, consent, 7 day expiry, delete |
-| 04 | [Saved looks and render](04-saved-looks-render.md) | [TRD-04](../trd/04-render-and-saved-looks.md) | Save a look, one realistic render, 3 per user |
+| 04 | [Saved looks and render](04-saved-looks-render.md) | [TRD-04](../trd/04-render-and-saved-looks.md) | Save a look, one realistic render, 5 per user, 300 a day |
 | 05 | [Workshop and self-deploy](05-workshop-self-deploy.md) | [TRD-05](../trd/05-terraform-and-deploy.md) | The 60 minute session; every attendee deploys their own stack |
 
 ## Adding a document

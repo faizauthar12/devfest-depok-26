@@ -1,6 +1,6 @@
 # PRD-05: Workshop and self-deploy
 
-Status: draft · Last updated: 2026-12-04
+Status: in build · Last updated: 2026-12-04
 Owner: Muhammad Alfaiz Khisma Authar (presenter)
 Source: workshop planning session, 2026-12-04
 Related: TRD `../trd/05-terraform-and-deploy.md`
@@ -36,10 +36,10 @@ Today: none. This is new; `master` holds only documents and a scaffold.
 Expected flow:
 
 1. Before the event the attendee follows the checklist: project, billing, credits, Cloud Shell, repo cloned.
-2. In the room they run `terraform apply`, then `./secrets.sh`, then `gcloud builds submit`.
+2. In the room they run `terraform apply`, then `gcloud builds submit`.
 3. They enable Google sign-in in the Firebase console and open the URL.
 4. An attendee without billing opens the presenter URL instead.
-5. After the event they run `terraform destroy`.
+5. After the event they delete both Cloud Run services, then run `terraform destroy`.
 
 ## 6. User stories
 
@@ -55,9 +55,9 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | ID | Requirement | Priority | Acceptance criteria |
 |---|---|---|---|
 | FR-1 | A published checklist covers project, billing, credits and Cloud Shell. The presenter explains the credit claim. | Must (proposed) | Given the checklist, when an attendee follows it, then their GCP project has billing linked and credits claimed, and Firebase added to it, before the session. |
-| FR-2 | Deploy is `terraform apply`, `./secrets.sh`, `gcloud builds submit`, one console click, open the URL. | Must (proposed) | Given a fresh project, when the deploy steps run in order, then the web URL answers and sign-in works. |
+| FR-2 | Deploy is `terraform apply`, `gcloud builds submit`, one console click, open the URL. | Must (proposed) | Given a fresh project, when the deploy steps run in order, then the web URL answers and sign-in works. |
 | FR-3 | A presenter stack from the same Terraform is the fallback. | Must (proposed) | Given the presenter project, then the same Terraform and `cloudbuild.yaml` produce the fallback stack. |
-| FR-4 | Each stack caps spend: 3 renders per user, 2 instances per service, a budget alert. | Must (proposed) | Given a deployed stack, then `max_instances` is 2 on both services and a budget alert exists. |
+| FR-4 | Each stack caps spend: 5 generated photos per user, 300 a day per stack, 2 instances per service, a budget alert. | Must (proposed) | Given a deployed stack, then `max_instances` is 2 on both services and a budget alert exists. |
 | FR-5 | The README ends with `terraform destroy`. | Must (proposed) | Given the README, then its last section is `terraform destroy`. |
 
 ### Non-functional
@@ -107,7 +107,11 @@ In scope: the requirements above, built on branch `final`. Out of scope: the non
 |---|---|---|---|
 | Q1 | What is the real deploy time on a fresh project? Fill in after rehearsal. | Presenter | open |
 | Q2 | Does an organization policy block public Cloud Run in some attendee projects? | Presenter | open |
-| Q3 | What is the event date? It sets the ship date in section 9. | Organizer | open |
+| Q3 | The event date is 2026-12-05. | Organizer | closed |
+| Q5 | The event is 2026-12-05, the day after this PRD was written. The stack is built and deployed once, but no attendee has used it. | Presenter | open |
+| Q6 | Deployed once from this code: `terraform apply` added 22 resources, and four builds ran, two of them failed and were fixed. The 15 minute budget and a fresh-project run are not measured. | Presenter | open |
+| Q7 | `terraform destroy` alone leaves both Cloud Run services running, because Cloud Build creates them and Terraform does not track them. The README now deletes them first. A real destroy has still never run. | Presenter | open |
+| Q8 | Terraform's own budget alert stays off (`enable_budget` is false). The account already has a budget, and an alert does not stop spend. The daily photo cap does. | Presenter | closed |
 
 ## Run of show
 
@@ -117,4 +121,3 @@ In scope: the requirements above, built on branch `final`. Out of scope: the non
 | 10-30 | Architecture: PRD and TRD diagrams; `master` versus `final`. |
 | 30-45 | Live demo on the presenter stack: filter, match, save, render. |
 | 45-60 | Deploy, then `terraform destroy`. |
-| Q5 | The event is the day after this PRD was written and nothing is built. Which parts ship by then? | Presenter | open |
