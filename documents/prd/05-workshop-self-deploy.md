@@ -26,7 +26,7 @@ A hands-on cloud session fails when 100 people share one stack: one bill, one qu
 
 | User | What they do | What they need |
 |---|---|---|
-| Attendee | Prepares a billed project and a Spark Firebase project, runs the deploy steps, destroys after | Leave with a deployed app and know how the pieces fit. |
+| Attendee | Prepares one billed GCP project that also holds Firebase, runs the deploy steps, destroys after | Leave with a deployed app and know how the pieces fit. |
 | Presenter | Runs the agenda and the fallback stack | A fixed agenda and a fallback for people who are not ready. |
 
 ## 5. Current and expected behavior
@@ -54,7 +54,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 
 | ID | Requirement | Priority | Acceptance criteria |
 |---|---|---|---|
-| FR-1 | A published checklist covers project, billing, credits and Cloud Shell. The presenter explains the credit claim. | Must (proposed) | Given the checklist, when an attendee follows it, then their GCP project has billing linked and credits claimed, and a separate Firebase project exists, before the session. |
+| FR-1 | A published checklist covers project, billing, credits and Cloud Shell. The presenter explains the credit claim. | Must (proposed) | Given the checklist, when an attendee follows it, then their GCP project has billing linked and credits claimed, and Firebase added to it, before the session. |
 | FR-2 | Deploy is `terraform apply`, `./secrets.sh`, `gcloud builds submit`, one console click, open the URL. | Must (proposed) | Given a fresh project, when the deploy steps run in order, then the web URL answers and sign-in works. |
 | FR-3 | A presenter stack from the same Terraform is the fallback. | Must (proposed) | Given the presenter project, then the same Terraform and `cloudbuild.yaml` produce the fallback stack. |
 | FR-4 | Each stack caps spend: 3 renders per user, 2 instances per service, a budget alert. | Must (proposed) | Given a deployed stack, then `max_instances` is 2 on both services and a budget alert exists. |
@@ -73,8 +73,8 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C1 | Cloud Build quotas are per project, so 100 builds do not collide. | assumed |
 | C2 | Builds start before the demo block. | assumed |
 | C3 | The presenter rehearses once on a fresh project. | assumed |
-| C4 | A render needs a prepaid Gemini balance; the Welcome credit alone cannot pay for Gemini API usage. | read in docs (2026-12-04) |
-| C5 | Cloud Run, Cloud Build and Secret Manager need billing on the project. The Firebase Spark project must not share it. | read online (2026-12-04) |
+| C4 | A render needs a funded Gemini Prepay balance on top of linked billing; Cloud Billing credit alone returned 402. | ran (2026-12-04), 3 calls |
+| C5 | Cloud Run, Cloud Build and Secret Manager need billing on the project, and billing is linked on the presenter project. | ran (2026-12-04), gcloud |
 
 ## 9. Success metrics
 

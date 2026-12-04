@@ -90,7 +90,7 @@ A render is the user's own frame sent to the Gemini API on a tap. Objects are pr
 
 ## 8. Verification
 
-Two render calls ran 2026-12-04 and hit the free-tier quota.
+Render calls ran 2026-12-04 and failed first with 429 on a free-tier key, then with 402 on a billed key.
 
 No image came back. Everything else below is planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; go-genai's own examples still name `gemini-2.5-flash-image`, which Google lists as retiring on 2027-03-15.
 
@@ -102,6 +102,6 @@ No image came back. Everything else below is planned. SDK call shapes were read 
 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
-| 1 | Welcome and free-trial credit cannot pay for Gemini API image output. A render needs a prepaid Gemini balance. | read in docs (2026-12-04) | Run one render on a fresh project that holds the event credit, then read the billing report | Organizer | open |
-| 2 | `gemini-nano-banana-2.1` and `gemini-3.1-flash-lite-image` both returned 429 "exceeded your current quota" on a free-tier project, in 0.2 s. So no render works until billing is linked. Output format and edit quality are not seen. | ran (2026-12-04), 2 calls | Link billing on a test project, run one render, read the billing report | Presenter | open |
+| 1 | With billing linked, both image models and Gemma return 402 "Your prepayment credits are depleted" on a key made in the billed project. The Gemini API keeps its own Prepay balance, separate from Cloud Billing. Credits on the Cloud Billing account do not fund it, and Google says there is no manual sync. | ran (2026-12-04), 3 calls, read online (2026-12-04), 4 pages | Open AI Studio, Billing, Buy credits on this project, then repeat one render | Presenter | open |
+| 2 | With the Prepay balance empty, text calls to Gemma and Flash-Lite also fail on the billed key, while the same calls pass on the free-tier AI Studio key. The app needs one key for each use: the free-tier key for analysis, the billed key for renders. | ran (2026-12-04), 3 calls | Decide one key or two after the balance exists | Presenter | open |
 | 3 | One render per look. A second needs a product decision. | assumed | None, a decision | Presenter | open |

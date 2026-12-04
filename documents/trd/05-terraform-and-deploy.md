@@ -16,15 +16,15 @@ None. New feature; nothing exists on `master`.
 
 | ID | Requirement | PRD |
 |---|---|---|
-| F1 | One GCP project per attendee, plus one Firebase project on the Spark plan that holds Authentication only. Variables: `project_id`, `firebase_project_id`, `region` (default `asia-southeast1`), `budget_amount`, `billing_account` (optional), `retention_days` (default 7). | FR-2 |
-| F2 | Enable only the APIs in use in `project_id`: `run`, `cloudbuild`, `artifactregistry`, `secretmanager`, `firestore`, `apikeys`, `generativelanguage`, `billingbudgets`. Never disable on destroy. The Firebase project needs no API from Terraform. | FR-2 |
+| F1 | One billed GCP project per attendee, with Firebase added to it. Variables: `project_id`, `region` (default `asia-southeast1`), `budget_amount`, `billing_account` (optional), `retention_days` (default 7). | FR-2 |
+| F2 | Enable only the APIs in use: `run`, `cloudbuild`, `artifactregistry`, `secretmanager`, `firestore`, `apikeys`, `generativelanguage`, `identitytoolkit`, `billingbudgets`. Never disable on destroy. | FR-2 |
 | F3 | One `<service>.tf` per GCP service; no `main.tf`, no modules. Names use `_`; values humans see use `-`. | FR-2 |
-| F4 | Terraform creates, in `project_id`: Artifact Registry repo, bucket with a lifecycle rule, Firestore with a TTL policy on `expiresAt`, secret shell `gemini-api-key`, runtime and build service accounts. It creates nothing in the Firebase project. | FR-2 |
+| F4 | Terraform creates: Artifact Registry repo, bucket with a lifecycle rule, Firestore with a TTL policy on `expiresAt`, secret shell `gemini-api-key`, runtime and build service accounts. | FR-2 |
 | F5 | Secret values never enter state. `secrets.sh` creates the restricted API key with `gcloud` and adds a secret version. | FR-2 |
 | F6 | Cloud Run services are created by the first `cloudbuild.yaml` deploy, not by Terraform. | FR-2 |
 | F7 | `devfest-web` and `devfest-api` are public; every API call is token checked. Both run with `max_instances = 2`. | FR-4 |
 | F8 | nginx proxies `/api/` to the API URL and serves `/config.json` from the Firebase web config. | FR-2 |
-| F9 | Google sign-in and the authorized domain are set by hand in the Firebase console, because the Firebase project is a separate Spark project that Terraform does not manage. | FR-2 |
+| F9 | Google sign-in and the authorized domain are set by hand in the Firebase console. Terraform-managed sign-in needs a hand-made OAuth client and puts its secret in state. | FR-2 |
 | F10 | The budget alert is gated by `enable_budget` (a boolean, `count = var.enable_budget ? 1 : 0`). | FR-4 |
 | F11 | `force_destroy = true` on the bucket and `deletion_protection = false` on Firestore make `terraform destroy` finish in one run. | FR-5 |
 | F12 | Every resource carries a `#` comment saying why it exists and which code depends on it. | FR-2 |
@@ -88,14 +88,13 @@ Gemini API key, in AI Studio:
 4. Gemma 4 and the Gemini Flash-Lite models are free tier and need no billing. The image models need billing on the project.
 5. `secrets.sh` stores the key in Secret Manager. Never put it in the frontend or in Git.
 
-Firebase, in the console (a separate non-production project on the Spark plan, Authentication only, no Terraform):
+Firebase, in the console (the same billed project, non-production, no Terraform):
 
 1. Open `console.firebase.google.com`, choose Add project, then pick the existing GCP project. Skip Analytics.
 2. Build, Authentication, Get started, Sign-in method, enable Google, set a support email, Save.
 3. Authentication, Settings, Authorized domains: add the `web_url` host after the first deploy.
 4. Project settings, General, Your apps, add a web app. Copy the config (public values) into the build substitutions.
-5. Do not link billing to this project and do not create Firestore or Storage in it. Linking billing makes it Blaze. Cloud Storage for Firebase is unavailable on Spark.
-6. Terraform-managed sign-in needs Identity Platform and the Blaze plan, so it is not used.
+5. With billing linked the project is on the Blaze plan. Authentication stays free up to 50,000 monthly active users. Use the GCP bucket from Terraform, not Cloud Storage for Firebase.
 
 ## 6. Failure modes and limits
 
@@ -131,9 +130,12 @@ Nothing has run yet; every check below is planned.
 | 4 | The total deploy time fits 15 minutes. | assumed | Stopwatch on a fresh project; write the result into section 8 | Presenter | open |
 | 5 | State is local. A GCS backend is the upgrade if a stack is kept. | assumed | None, a decision | Presenter | open |
 | 6 | Alerts beyond the budget are not planned. | assumed | None, a decision | Presenter | open |
-| 7 | The AI Studio key (prefix `AQ.`) works for `generateContent` on Gemma and `gemini-3.5-flash-lite`. It is not a `gcloud` restricted standard key. `secrets.sh` should store the AI Studio key, not create one. | ran (2026-12-04), 20 calls | Decide: store the AI Studio key, or create a Cloud key and retest | Presenter | open |
+| 7 | The AI Studio key (prefix `AQ.`) works for text on Gemma and `gemini-3.5-flash-lite`, but it is not a key in `faiz-devfest-depok-26`: `gcloud services api-keys list` shows only the Firebase browser key. So `secrets.sh` should create its own key with `gcloud services api-keys create`, as item 15 shows. | ran (2026-12-04), 2 checks | Replace the AI Studio key in `.secrets.md` after the Prepay balance exists | Presenter | open |
 | 8 | Authentication in `faiz-devfest-depok-26` is not initialised: Identity Toolkit returns CONFIGURATION_NOT_FOUND on 3 probes, 2 of them after the first note. Click Get started, enable Google. | ran (2026-12-04), 5 probes | Re-run the probe after the click | Presenter | open |
 | 9 | Firestore in `faiz-devfest-depok-26` answers 403 PERMISSION_DENIED with the web key. It stays unused on purpose: data lives in `project_id`. | ran (2026-12-04), 2 probes | None, a decision | Presenter | closed |
-| 10 | Cloud Run, Cloud Build, Secret Manager and Artifact Registry need billing on the project. On 2026-12-04 `faiz-devfest-depok-26` had billing disabled, and both billing accounts on `faizauthar@gmail.com` (`01C13D-82AB07-AB3344`, `01CAC5-737E28-5E5C3D`) were closed. The project is the Firebase project too, so one billed project replaces the Spark split. | ran (2026-12-04), 4 gcloud calls | Open or reopen a billing account, redeem the event credit on it, link it to the project | Presenter | open |
+| 10 | Billing is linked: `faiz-devfest-depok-26` uses open account `01F4D2-058B4D-3F4EB2` ("Google Devfest Depok 2026", IDR, you hold `billing.admin`). Cloud Run, Cloud Build, Secret Manager and Artifact Registry can be used. One project now holds Firebase and the app, so the Spark split is gone. | ran (2026-12-04), 6 gcloud calls | None | Presenter | closed |
+| 13 | These APIs are enabled on the project: `run`, `cloudbuild`, `artifactregistry`, `secretmanager`, `firestore`, `apikeys`, `generativelanguage`, `identitytoolkit`, `billingbudgets`, `cloudbilling`. Terraform must keep enabling them with `disable_on_destroy = false`. | ran (2026-12-04), `gcloud services list` | Re-run after `terraform apply` | Presenter | closed |
+| 14 | A budget `Firebase Project faiz-devfest-depok-26` already exists on the account at 100,000 IDR a month, counting credits. Terraform's budget would add a second one. | ran (2026-12-04), Budgets API | Decide: reuse it, or create a smaller one for the render cost | Presenter | open |
+| 15 | `gcloud services api-keys create --api-target=service=generativelanguage.googleapis.com` makes a key (`AIza…`, 39 characters) in the project. `list models` returns 200 with it, but every `generateContent` returns 402. | ran (2026-12-04), 4 calls | Fund the Gemini Prepay balance (see PRD-04 C2), then retry | Presenter | open |
 | 11 | Firebase Authentication on Spark has no daily active user limit unless the project is upgraded to Identity Platform (then 3,000 per day). 100 attendees fit either way. Sign-in creation is limited to 100 accounts per hour per IP, and venue wifi may share one IP. | read in docs (2026-12-04) | Watch for `auth/too-many-requests` at rehearsal | Presenter | open |
 | 12 | The backend verifies tokens against `FIREBASE_PROJECT_ID` with no credentials. Public certificates need none, but this was not run. | assumed | Call `VerifyIDToken` from Cloud Run with a real token | Presenter | open |

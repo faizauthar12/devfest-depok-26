@@ -16,8 +16,8 @@ None. New feature; nothing exists on `master`.
 
 | ID | Requirement | PRD |
 |---|---|---|
-| F1 | The browser signs in with Firebase Google sign-in against the Spark project and sends the ID token as `Authorization: Bearer`. | FR-1 |
-| F2 | The API verifies the token on every route except `authPublic` ones: `GET /healthz`, `GET /api/catalog`. It builds `firebase.NewApp` with `FIREBASE_PROJECT_ID`, the Spark project, not the project the service runs in, then calls `VerifyIDToken`. It skips `VerifyIDTokenAndCheckRevoked`, which adds a user lookup per call, so a disabled user keeps access until the token expires. | FR-1 |
+| F1 | The browser signs in with Firebase Google sign-in against the same project and sends the ID token as `Authorization: Bearer`. | FR-1 |
+| F2 | The API verifies the token on every route except `authPublic` ones: `GET /healthz`, `GET /api/catalog`. It builds `firebase.NewApp` with `FIREBASE_PROJECT_ID`, then calls `VerifyIDToken`. It skips `VerifyIDTokenAndCheckRevoked`, which adds a user lookup per call, so a disabled user keeps access until the token expires. | FR-1 |
 | F3 | `uid` comes only from the verified token, never from the body or path. | FR-2 |
 | F4 | Every read and write passes `uid` from the principal down to the repository. A query without it is a bug. | FR-2 |
 | F5 | Firestore: `users/{uid}` and `users/{uid}/looks/{id}`. GCS: `looks/{uid}/{id}/snapshot.jpg` and `render.jpg`. | FR-2 |
@@ -116,4 +116,4 @@ Nothing has run yet; every check below is planned. Firebase Admin calls were rea
 | 1 | Firestore TTL deletes expired documents typically within 24 hours, and expired documents still appear in queries until then. So the API must hide them. | read in docs (2026-12-04) | Measure the delay after apply | Presenter | open |
 | 2 | An abandoned object is removed only at 7 days by the bucket rule. | assumed | Check the lifecycle rule after apply | Presenter | open |
 | 3 | Tokens are not checked for revocation; a disabled user keeps access until the token expires. | read in docs (2026-12-04) | None, an accepted risk | Presenter | open |
-| 4 | Firestore and the bucket live in `project_id`, the billed project. Firestore TTL deletes need billing, and the Spark project has no Cloud Storage. | read online (2026-12-04) | None, a decision | Presenter | open |
+| 4 | Firestore and the bucket live in the project that runs the service. TTL deletes and the bucket need billing, now linked. | read online (2026-12-04) | None, a decision | Presenter | closed |

@@ -18,7 +18,7 @@ You need a GCP project first. Create one in the [Cloud console](https://console.
 4. Copy the key. Keys made in AI Studio are limited to the Gemini API by default. A key with no limit is rejected.
 5. Keep it out of Git and out of the frontend. The deploy step stores it in Secret Manager.
 
-Free tier covers Gemma 4 and the Gemini Flash-Lite models, with no billing. The image render models returned 429 quota on a free-tier project, so rendering needs billing on the project. Free tier content may be used by Google to improve its products, and the app says so before it sends a photo.
+Free tier covers Gemma 4 and the Gemini Flash-Lite models, with no billing. The image render models need billing on the project and a funded Prepay balance. Free tier content may be used by Google to improve its products, and the app says so before it sends a photo.
 
 Check it works:
 
@@ -31,22 +31,20 @@ curl -s "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-26b-a4b
 
 A reply with `candidates` means the key works. Gemma answers images, but it often returns 503 "high demand". The app retries once, then falls back to `gemini-3.5-flash-lite`.
 
-### 2. Firebase project (Google sign-in, no cost)
+### 2. Firebase (Google sign-in, same project)
 
-Use a separate non-production project on the free Spark plan. It holds Authentication only. Do not link billing to it, and do not create Firestore or Storage in it. Cloud Run needs billing, so the app itself runs in your other GCP project.
+Add Firebase to the same GCP project that runs the app and holds your billing. One project keeps sign-in, Firestore and the bucket together.
 
-1. Open [console.firebase.google.com](https://console.firebase.google.com), choose Add project, and create a new project. Skip Analytics.
+1. Open [console.firebase.google.com](https://console.firebase.google.com), choose Add project, and pick your existing GCP project. Skip Analytics.
 2. Build, Authentication, click Get started (until you do, Identity Toolkit answers CONFIGURATION_NOT_FOUND), then Sign-in method. Enable Google, set a support email, Save.
 3. Project settings, General, Your apps, add a web app. Copy the config values. They are public and go into the build.
 4. After the first deploy: Authentication, Settings, Authorized domains, add the host of your web URL. Without it, sign-in fails with `auth/unauthorized-domain`.
 
-Spark limits for this setup:
+Use the bucket Terraform makes, not Cloud Storage for Firebase. Open the app in Chrome or Safari, because in-app browsers such as Instagram often block the sign-in popup.
 
-- Cloud Storage for Firebase is not available.
-- Firestore TTL deletes need billing.
-- At most 100 accounts per hour can be created from one IP, and venue wifi may share one IP.
+### 3. Gemini Prepay balance (only for the render button)
 
-Open the app in Chrome or Safari, because in-app browsers such as Instagram often block the sign-in popup.
+Billing linked to the project is not enough. The Gemini API keeps its own Prepay balance, and it returned 402 "Your prepayment credits are depleted" with billing linked. Open [AI Studio Billing](https://aistudio.google.com/billing) on this project and buy credits there. Analysis with Gemma needs none of this.
 
 ## Deploy
 

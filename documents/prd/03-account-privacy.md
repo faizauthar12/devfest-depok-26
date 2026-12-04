@@ -78,7 +78,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C2 | The Google provider needs one console click, because Terraform cannot create its OAuth client. | assumed |
 | C3 | Firestore TTL deletes late, so the API also ignores expired looks. | assumed |
 | C4 | Photos sent to Gemma 4 go to a free-tier service, so Google may use them to improve its products. Paid-tier image models state the opposite. | read in docs (2026-12-04) |
-| C5 | Sign-in runs in a separate Firebase project on the no-cost Spark plan, with Authentication only. Spark has no Cloud Storage, and Firestore TTL needs billing, so stored data lives in the billed project. | read online (2026-12-04) |
+| C5 | Sign-in, Firestore and the bucket sit in one billed project. Firestore TTL deletes need billing, which is now linked. | read in docs (2026-12-04), ran (2026-12-04) |
 
 ## 9. Success metrics
 
