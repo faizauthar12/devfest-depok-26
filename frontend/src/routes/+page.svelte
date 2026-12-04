@@ -153,7 +153,7 @@
 	<p>Loading…</p>
 {:else if !auth.user}
 	<section class="py-8">
-		<h1 class="font-display text-4xl leading-tight font-bold">
+		<h1 class="font-display text-4xl leading-tight font-bold text-balance">
 			See a new haircut on your own face, live.
 		</h1>
 		<p class="mt-3 max-w-prose text-muted">
