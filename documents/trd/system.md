@@ -10,7 +10,7 @@ flowchart LR
     A -->|verify ID token| FA
     A --> FS[(Firestore)]
     A --> GCS[(GCS bucket)]
-    A -->|key from Secret Manager| G[Gemini API: Gemma 4, image model]
+    A -->|service account, no API key| G[Vertex AI: Gemma 4, image model]
 ```
 
 ## Decisions across files
