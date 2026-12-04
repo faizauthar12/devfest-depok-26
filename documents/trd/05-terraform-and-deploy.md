@@ -1,7 +1,7 @@
 # TRD-05: Terraform and deploy
 
-Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
-Code: `terraform/*.tf`, `terraform/secrets.sh`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf.template`, `cloudbuild.yaml` (planned)
+Status: built on `final` · Last verified: 2026-12-04 (validated, not applied)
+Code: `terraform/*.tf`, `terraform/secrets.sh`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf.template`, `cloudbuild.yaml` 
 Source: PRD `../prd/05-workshop-self-deploy.md`
 
 ## 1. Purpose and scope
@@ -114,7 +114,7 @@ Do not `apply` or `push` unless asked.
 
 ## 8. Verification
 
-Nothing has run yet; every check below is planned.
+Ran on 2026-12-04: `terraform validate` passes; both Docker images build; the web image serves `/config.json`, the SPA fallback, gzip on `.wasm` and the `/api/` proxy against a stub upstream. Not run: `terraform apply`, `cloudbuild.yaml`, Cloud Run, a real sign-in.
 
 - `terraform fmt -check -recursive`, `terraform validate` and `terraform plan` on the presenter project.
 - Rehearse on a fresh project and record apply, build and click times here. Not done yet.
