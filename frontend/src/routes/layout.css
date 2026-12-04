@@ -1,3 +1,48 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+/*
+ * Direction (no DESIGN.md exists, so this is a draft): a barbershop poster.
+ * Warm paper, ink-black type, one red accent used only for the primary action.
+ * Dials: ENERGY 2 / RHYTHM 2 / MOTION 1.
+ */
+@theme {
+	--color-paper: #f3ede2;
+	--color-ink: #1b1613;
+	--color-muted: #5a4f47;
+	--color-line: #cfc4b3;
+	--color-stripe: #b3261e;
+	--font-display: 'Rockwell', 'Roboto Slab', 'Georgia', serif;
+	--font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html {
+	background: var(--color-paper);
+	color: var(--color-ink);
+	font-family: var(--font-body);
+}
+
+button,
+a,
+label[for],
+select,
+summary,
+[role='button'] {
+	cursor: pointer;
+}
+button:disabled {
+	cursor: not-allowed;
+}
+
+:focus-visible {
+	outline: 3px solid var(--color-ink);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation: none !important;
+		transition: none !important;
+	}
+}

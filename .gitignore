@@ -11,3 +11,4 @@ terraform.tfvars
 playwright-report/
 test-results/
 .secrets.md
+frontend/static/mediapipe/
