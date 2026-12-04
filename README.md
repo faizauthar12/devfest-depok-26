@@ -44,7 +44,9 @@ Use the bucket Terraform makes, not Cloud Storage for Firebase. Open the app in 
 
 ### 3. Gemini Prepay balance (only for the render button)
 
-Billing linked to the project is not enough. The Gemini API keeps its own Prepay balance, and it returned 402 "Your prepayment credits are depleted" with billing linked. Open [AI Studio Billing](https://aistudio.google.com/billing) on this project and buy credits there. Analysis with Gemma needs none of this.
+Billing linked to the project is not enough. The Gemini API keeps its own Prepay balance, and it returned 402 "Your prepayment credits are depleted" with billing linked.
+
+Open [AI Studio Billing](https://aistudio.google.com/billing) on this project and buy credits there. Analysis with Gemma on the free-tier key needs none of this.
 
 ## Deploy
 
