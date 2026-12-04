@@ -20,7 +20,7 @@ flowchart LR
 - Gemma never draws and never guesses gender. The catalog is the only source of style ids.
 - The catalog lives once, in `backend/internal/catalog/catalog.json`. `GET /api/catalog` serves it. Each style has a text description that goes into the render prompt.
 - There is no live filter. The user's new haircut is a generated photo, made on tap from one camera frame.
-- Each attendee runs one stack in their own project. No shared user cap, no global counter.
+- Each attendee runs one stack in their own project. Generated photos are capped at 5 per user and 300 a day per stack (TRD-04).
 - Terraform state is local. See TRD-05 open items.
 - All model calls go through Vertex AI under the runtime service account. There is no API key and no secret.
 - Check a deploy by reading page bodies and file sizes, never only status codes. Two bugs passed a 200 check (TRD-05 items 18, 19).

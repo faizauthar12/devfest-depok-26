@@ -2,7 +2,22 @@
 
 Newest first. Format follows Keep a Changelog; see `AGENTS.md`.
 
-## 2026-12-05 00:45 (GMT+7)
+## 2026-12-05 00:53 (GMT+7)
+
+### Changed
+
+- **Breaking:** Backend: generated photos are capped at 5 per user, up from 3, and at 300 a day for the whole stack. The daily cap answers 429 with code 429003.
+- Deploy: tear down now deletes both Cloud Run services before `terraform destroy`. Destroy alone leaves them running.
+
+### Added
+
+- Deploy: `scripts/reset_renders.py <project> <email>` sets one user's photo count back to 0.
+
+### Fixed
+
+- Docs: the five older headings in this file now carry their real commit times. They were typed in, 9 to 16 minutes late, and one said 12:00 for 00:59.
+
+## 2026-12-05 00:29 (GMT+7)
 
 ### Changed
 
@@ -10,7 +25,7 @@ Newest first. Format follows Keep a Changelog; see `AGENTS.md`.
 - Backend: each catalog style has a `description` used in the render prompt. `anchors` is removed from `GET /api/catalog`.
 - Deploy: the web image no longer ships the hair segmenter or style SVGs.
 
-## 2026-12-05 00:20 (GMT+7)
+## 2026-12-05 00:09 (GMT+7)
 
 ### Changed
 
@@ -18,7 +33,7 @@ Newest first. Format follows Keep a Changelog; see `AGENTS.md`.
 - Frontend: Render realistic now shows the result on the page.
 - Backend: the default image model is `gemini-3.1-flash-lite-image`, 3 to 5 s per render.
 
-## 2026-12-04 23:50 (GMT+7)
+## 2026-12-04 23:39 (GMT+7)
 
 ### Fixed
 
@@ -35,7 +50,7 @@ Newest first. Format follows Keep a Changelog; see `AGENTS.md`.
 
 - Deploy: `scripts/smoke.py` runs 11 API steps against a deployed stack with a real token.
 
-## 2026-12-04 22:30 (GMT+7)
+## 2026-12-04 22:21 (GMT+7)
 
 ### Added
 
@@ -43,7 +58,7 @@ Newest first. Format follows Keep a Changelog; see `AGENTS.md`.
 - Frontend: live try-on with MediaPipe tracking, twelve style layers, saved looks and render.
 - Deploy: Terraform, two Dockerfiles and `cloudbuild.yaml`. Applied to `faiz-devfest-depok-26`.
 
-## 2026-12-04 12:00 (GMT+7)
+## 2026-12-04 00:59 (GMT+7)
 
 ### Added
 

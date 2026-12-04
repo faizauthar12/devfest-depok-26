@@ -32,10 +32,25 @@ From Cloud Shell, with the Firebase web values from step 1:
 ```sh
 cd terraform && terraform init && terraform apply -var project_id=<id>
 gcloud builds submit --config cloudbuild.yaml --project <id> --substitutions "$(terraform output -raw build_substitutions),_FIREBASE_API_KEY=<apiKey>,_FIREBASE_APP_ID=<appId>" .
-terraform destroy -var project_id=<id>
 ```
 
-The last line removes everything. Run it after the event so credits stop. Details are in [TRD-05](documents/trd/05-terraform-and-deploy.md).
+## Tear down
+
+Run this right after the event so credits stop. Cloud Build created the two Cloud Run services, so Terraform does not remove them. Delete them first.
+
+```sh
+gcloud run services delete devfest-web --region asia-southeast1 --project <id> --quiet
+gcloud run services delete devfest-api --region asia-southeast1 --project <id> --quiet
+cd terraform && terraform destroy -var project_id=<id>
+```
+
+This deletes every saved look. The bucket `<id>_cloudbuild` with build sources stays; delete it by hand.
+
+## Cost
+
+Nearly all cost is generated photos, about $0.034 each. The app stops at 5 photos per user and 300 a day for the whole stack, about $10 a day at most. Reset one user with `python3 scripts/reset_renders.py <id> <email>`.
+
+Details are in [TRD-05](documents/trd/05-terraform-and-deploy.md) and [TRD-04](documents/trd/04-render-and-saved-looks.md).
 
 ## Sources
 

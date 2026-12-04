@@ -70,6 +70,8 @@ Key decisions:
 ```sh
 cd terraform && terraform init && terraform apply -var project_id=<id>
 gcloud builds submit --config cloudbuild.yaml --project <id> --substitutions "$(terraform output -raw build_substitutions)" .
+gcloud run services delete devfest-web --region asia-southeast1 --project <id> --quiet
+gcloud run services delete devfest-api --region asia-southeast1 --project <id> --quiet
 terraform destroy -var project_id=<id>
 ```
 
@@ -108,7 +110,9 @@ Ran 2026-12-04: `terraform validate`, `plan` (21 to create), `apply` (22 added, 
 
 Ran on the live stack: the 11 step API check in `scripts/smoke.py` passes, with a real Firebase ID token.
 
-Not run: `terraform destroy`, a fresh project from zero, the 15 minute deploy budget, a real sign-in in a browser, a phone.
+`terraform plan -destroy` ran on 2026-12-05 and lists 22 resources to destroy with no error. A real destroy has not run.
+
+Not run: a fresh project from zero, the 15 minute deploy budget, a real sign-in in a browser, a phone.
 
 ## 9. Open items
 
@@ -135,3 +139,5 @@ Not run: `terraform destroy`, a fresh project from zero, the 15 minute deploy bu
 | 19 | Model files fetched with `ADD <url>` had mode 600 and returned 403 from nginx. `chmod -R a+rX` fixes it, and `ADD --chmod` fails on Cloud Build because it needs BuildKit. | ran (2026-12-04) | Check both model files after every web build | Presenter | closed |
 | 20 | `signJwt` needs `iam.serviceAccountTokenCreator`, which the project owner lacks by default. `scripts/smoke.py` needs it granted on `firebase-adminsdk-fbsvc` for the run, then removed. | ran (2026-12-04) | None | Presenter | closed |
 | 21 | The web host was added to Firebase authorized domains by API call. Each attendee project needs the same step after its first deploy. | ran (2026-12-04) | Add to the checklist | Presenter | closed |
+| 22 | `terraform destroy` does not remove `devfest-web` or `devfest-api`. Cloud Build creates them, so they are not in state (0 Cloud Run resources of 22). Delete both with `gcloud run services delete` first, or they keep running. | ran (2026-12-05), `plan -destroy` and `state list` | Run the full teardown once and record the result | Presenter | open |
+| 23 | After a destroy, the `(default)` Firestore database id cannot be reused for about 5 minutes, so a re-apply must wait. The Cloud Build source bucket `<project>_cloudbuild` is also left behind. | read in docs (2026-12-05); bucket seen in build logs | Check both on the first real teardown | Presenter | open |

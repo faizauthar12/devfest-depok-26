@@ -7,7 +7,7 @@ Related: TRD `../trd/04-render-and-saved-looks.md`
 
 ## 1. Overview
 
-A user can save a look: a snapshot of the live overlay and the analysis. They can ask for one realistic render of a style on their own photo. Each user gets 3 renders.
+A user picks a style and taps once. The app saves the camera photo as a look and generates the same photo with that haircut. Each user gets 5 generated photos, and one stack stops at 300 a day.
 
 ## 2. Problem
 
@@ -19,7 +19,7 @@ The live filter is flat and cartoonish. People want one realistic picture to jud
 |---|---|
 | G1. save and list looks | NG1. more than one render per look |
 | G2. render realistic on request | NG2. sharing |
-| G3. 3 renders per user | NG3. editing a render |
+| G3. 5 generated photos per user, 300 a day per stack | NG3. editing a render |
 | G4. a failed render costs nothing | NG4. video |
 
 ## 4. Users
@@ -103,4 +103,4 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 | Q1 | Does the Devfest credit cover Vertex AI image output? The presenter assumes it does not matter: the workshop shows how a product is built end to end. | Presenter | closed |
 | Q2 | Who pays for renders: each attendee's own credit, the presenter stack only, or no render at all? | Presenter | open |
 | Q4 | Built. A deployed render returned a 33 KB JPEG and the third render left 0 of 3. A render of a real face is not judged. | Presenter | open |
-| Q5 | The generated photo is now the main feature, not an extra button. Each try saves a look and spends one of 3 renders. | Presenter | open |
+| Q5 | The generated photo is the main feature. Each try saves a look and spends one of 5 photos. One stack stops at 300 photos a day, about $10, because anyone with a Google account can sign in. | Presenter | closed |
