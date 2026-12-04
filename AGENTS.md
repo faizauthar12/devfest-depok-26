@@ -43,4 +43,5 @@ Hairstyle try-on workshop. Svelte frontend, Go backend, Terraform, all on GCP. D
 
 - Check `git status --short` before edits and before reporting. Preserve unrelated changes; the user edits files by hand.
 - Do not commit or push unless asked. One commit per concern. Message `prefix: text`, under 100 characters, prefixes `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`. No Co-authored-by trailer.
+- `.secrets.md` holds real keys and is git-ignored. Never print, copy into documents, or commit it. Read values from it only to set env vars or Secret Manager.
 - Keep `.DS_Store`, `.idea/`, `.claude/settings.local.json` and `.env` files out of commits.

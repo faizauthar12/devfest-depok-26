@@ -10,3 +10,4 @@ bin/
 terraform.tfvars
 playwright-report/
 test-results/
+.secrets.md
