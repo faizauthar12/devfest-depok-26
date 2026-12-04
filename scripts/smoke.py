@@ -92,3 +92,6 @@ finally:
     call("10 list after (expect empty)", "GET", "/api/looks")
     st, _ = req("POST", f"https://identitytoolkit.googleapis.com/v1/accounts:delete?key={key}", {"idToken": idt})
     print("11 delete test user:", st)
+    # The user document holds consent and the render count; remove it so the next run starts clean.
+    st, _ = req("DELETE", f"https://firestore.googleapis.com/v1/projects/{P}/databases/(default)/documents/users/smoke-test-user", None, A)
+    print("12 delete user document:", st)
