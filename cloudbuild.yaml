@@ -54,6 +54,6 @@ steps:
         API_URL=$$(gcloud run services describe devfest-api --region=${_REGION} --format='value(status.url)')
         gcloud run deploy devfest-web \
           --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/devfest/web:$BUILD_ID \
-          --region=${_REGION} --allow-unauthenticated --max-instances=2 --cpu=1 --memory=512Mi --port=8080 \
+          --region=${_REGION} --service-account=${_RUNTIME_SA} --allow-unauthenticated --max-instances=2 --cpu=1 --memory=512Mi --port=8080 \
           --set-env-vars="^|^API_URL=$$API_URL|API_HOST=$${API_URL#https://}|FIREBASE_API_KEY=${_FIREBASE_API_KEY}|FIREBASE_AUTH_DOMAIN=$PROJECT_ID.firebaseapp.com|FIREBASE_PROJECT_ID=$PROJECT_ID|FIREBASE_APP_ID=${_FIREBASE_APP_ID}"
         gcloud run services describe devfest-web --region=${_REGION} --format='value(status.url)'

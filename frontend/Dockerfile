@@ -11,6 +11,8 @@ ADD https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segment
 RUN bun run build
 
 FROM nginx:1.27-alpine
+# The stock welcome page would answer / before the SPA fallback, so remove it.
+RUN rm -f /usr/share/nginx/html/index.html /usr/share/nginx/html/50x.html
 COPY --from=build /src/build /usr/share/nginx/html
 # The image entrypoint fills ${...} in this file and writes it to /etc/nginx/conf.d/default.conf.
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template

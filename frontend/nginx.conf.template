@@ -2,6 +2,7 @@
 server {
     listen ${PORT};
     root /usr/share/nginx/html;
+    index 200.html;
 
     gzip on;
     gzip_types application/wasm application/javascript text/css application/json image/svg+xml;
