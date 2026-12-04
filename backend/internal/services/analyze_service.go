@@ -136,8 +136,8 @@ func parse(text string, allowed []catalog.Style) (*responses.Analysis, bool) {
 			continue
 		}
 		seen[p.StyleID] = true
-		if len(p.Reason) > 200 {
-			p.Reason = p.Reason[:200]
+		if r := []rune(p.Reason); len(r) > 200 {
+			p.Reason = string(r[:200])
 		}
 		picks = append(picks, p)
 		if len(picks) == 3 {
