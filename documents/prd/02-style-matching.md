@@ -41,8 +41,6 @@ Expected flow:
 4. Taps again within 5 seconds: "Please wait a moment."
 5. Gemma returns an unusable answer: one automatic retry, then "Could not analyse, try again".
 
-Constraints: Gemma 4 takes image and text and returns text only. It cannot draw. The Gemini API key lives in Secret Manager and is read by the API service.
-
 ## 6. User stories
 
 - As an attendee, I want three styles that suit my face so that I do not browse all twelve.
@@ -70,24 +68,30 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | NFR-1 | 8 seconds at most for 95% of requests. | Should (proposed) | Time 20 calls on the presenter stack; 19 finish within 8 seconds. |
 | NFR-2 | The prompt asks for visible hair and face only, never gender, age or ethnicity. | Should (proposed) | Read the prompt and the response schema: neither names gender, age or ethnicity. |
 
-## 8. Success metrics
+## 8. Constraints and assumptions
+
+- Gemma 4 takes image and text and returns text only.
+- It cannot draw.
+- The Gemini API key lives in Secret Manager and is read by the API service.
+
+## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
 | Analyses with at least one valid pick | n/a (new) | 95% | Count in the rehearsal log |
 | Analyses finished within 8 seconds | n/a (new) | 95% | Request timing in Cloud Run logs |
 
-## 9. Scope and delivery
+## 10. Scope and delivery
 
 In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Ship date: the workshop date, not yet fixed (see open questions).
 
-## 10. Decisions
+## 11. Decisions
 
 | Decision | Why | Alternatives rejected |
 |---|---|---|
 | Gemma 4 on the Gemini API | Hosted, no GPU, fits the workshop theme. | Self-hosted Gemma on Cloud Run GPU (minutes of cold start; gpu quota in 100 new projects); Rules from landmarks only (no hair-type reading, no open-model story) |
 
-## 11. Open questions and assumptions
+## 12. Open questions and assumptions
 
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|

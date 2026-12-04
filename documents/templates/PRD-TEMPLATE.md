@@ -56,23 +56,29 @@ IDs are permanent. Priority is Must, Should, Could or Won't; mark unconfirmed on
 |---|---|---|---|
 | NFR-1 | | Should | A number and a method |
 
-## 8. Success metrics
+## 8. Constraints and assumptions
+
+<!-- What the existing system, platform or budget forces on the feature, and what you assume without proof. One bullet each. -->
+
+- 
+
+## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
 | | | | |
 
-## 9. Scope and delivery
+## 10. Scope and delivery
 
 <!-- In scope, out of scope, branch or date each part ships. -->
 
-## 10. Decisions
+## 11. Decisions
 
 | Decision | Why | Alternatives rejected |
 |---|---|---|
 | | | |
 
-## 11. Open questions and assumptions
+## 12. Open questions and assumptions
 
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|

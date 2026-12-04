@@ -4,7 +4,7 @@ Copy a template, rename it `NN-short-name.md`, fill every section. Agents: read 
 
 ## Shape
 
-- PRD: problem, goals, users, stories, requirements with permanent ids, priority and acceptance criteria, metrics, decisions, open questions.
+- PRD: overview, problem, goals and non-goals, users, behavior, stories, requirements with permanent ids, constraints and assumptions, metrics, scope, decisions, open questions. Twelve sections.
 - TRD: eight to nine sections adapted from [arc42](https://arc42.org) (goals, constraints, solution strategy, runtime view, quality, risks), each requirement mapped to a PRD id.
 - Pairing: PRD-NN pairs with TRD-NN. Ids never renumber.
 - Honesty: status says what exists, verification says what ran, unchecked facts sit under open items.

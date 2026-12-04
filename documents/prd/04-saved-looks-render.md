@@ -41,8 +41,6 @@ Expected flow:
 4. Fourth try: "Live preview only". The filter still works.
 5. A render fails: "Render failed, live preview still works". The counter does not drop.
 
-Constraints: The image model has no free tier; the project needs billing. Whether claimed credits cover Gemini API image output is unverified. Output carries a SynthID watermark.
-
 ## 6. User stories
 
 - As an attendee, I want one realistic picture of a style on my face so that I can judge it.
@@ -70,24 +68,30 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | NFR-1 | A render finishes in 15 seconds or less for 95% of requests. | Should (proposed) | Time 10 renders; 9 finish within 15 seconds. |
 | NFR-2 | Two parallel render clicks cannot pass the cap. | Should (proposed) | Fire two parallel renders at count 2; exactly one passes. |
 
-## 8. Success metrics
+## 8. Constraints and assumptions
+
+- The image model has no free tier; the project needs billing.
+- Whether claimed credits cover Gemini API image output is unverified.
+- Output carries a SynthID watermark.
+
+## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
 | Render attempts after the third that succeed | n/a (new) | 0 | Go test and a manual check |
 | Failed renders that lower the counter | n/a (new) | 0 | Go test with a fake model |
 
-## 9. Scope and delivery
+## 10. Scope and delivery
 
 In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Ship date: the workshop date, not yet fixed (see open questions).
 
-## 10. Decisions
+## 11. Decisions
 
 | Decision | Why | Alternatives rejected |
 |---|---|---|
 | Plain frame plus style text | An overlay in the input confuses the model. | Overlay in the input (worse output); Count after success (parallel clicks beat the cap) |
 
-## 11. Open questions and assumptions
+## 12. Open questions and assumptions
 
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|

@@ -13,6 +13,8 @@ Read before writing or editing anything in `documents/`.
 - Verification says what ran. If nothing ran, say "Nothing has run yet".
 - An external fact you did not check (model id, price, URL format, quota) goes under Open items, not in the requirements as truth.
 - Name who decides every open item.
+- Every non-goal is a Won't. List it once in the goals and non-goals table, not again as a requirement row.
+- Put forced limits (platform, budget, existing system) and unproven assumptions in Constraints and assumptions, not in prose elsewhere.
 - Examples use fake data. No tokens, keys, faces or real emails.
 
 ## Writing
@@ -44,4 +46,4 @@ for f in glob.glob("documents/**/*.md",recursive=True):
 PY
 ```
 
-No output means pass. Also count sections: a PRD has 11 numbered, a TRD has 9.
+No output means pass. Also count sections: a PRD has 12 numbered, a TRD has 9.

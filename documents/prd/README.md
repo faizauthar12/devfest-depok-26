@@ -23,15 +23,16 @@ A PRD says what we are building, for whom, and how we will know it worked. It st
 
 1. Overview: what this is and who it is for
 2. Problem: what hurts today, with numbers when you have them
-3. Goals and non-goals, as a table
+3. Goals and non-goals, as a table; every non-goal is a Won't
 4. Users: who, what they do, what they need
-5. Current and expected behavior
+5. Current and expected behavior, with the user journeys
 6. User stories
 7. Requirements: functional `FR-n` and non-functional `NFR-n`, each with a priority (Must, Should, Could, Won't) and an acceptance criterion
-8. Success metrics: today, target, how measured
-9. Scope and delivery
-10. Decisions: what was chosen, why, what was rejected
-11. Open questions and assumptions, each with who decides
+8. Constraints and assumptions
+9. Success metrics: today, target, how measured
+10. Scope and delivery
+11. Decisions: what was chosen, why, what was rejected
+12. Open questions and assumptions, each with who decides
 
 ## Conventions
 

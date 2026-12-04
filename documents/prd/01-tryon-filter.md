@@ -43,8 +43,6 @@ Expected flow:
 4. On a slow phone, turns off "hide my hair". The style stays and the real hair shows.
 5. Camera denied: a message says how to allow it. Nothing else breaks.
 
-Constraints: Browsers allow the camera only on HTTPS; Cloud Run gives that. In-app browsers (Instagram, LINE) often block Google sign-in popups, so attendees open the link in Chrome or Safari.
-
 ## 6. User stories
 
 - As an attendee, I want to see a style on my own head live so that I can judge it before any cut.
@@ -72,24 +70,29 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | NFR-2 | Models load once and are cached. Works on venue wifi. | Should (proposed) | Reload on the second visit with the network throttled; models come from cache. |
 | NFR-3 | Controls are keyboard reachable and labelled. The camera view has a text alternative. | Should (proposed) | Tab through every control with the keyboard; each has a label and the camera view has a text alternative. |
 
-## 8. Success metrics
+## 8. Constraints and assumptions
+
+- Browsers allow the camera only on HTTPS; Cloud Run gives that.
+- In-app browsers (Instagram, LINE) often block Google sign-in popups, so attendees open the link in Chrome or Safari.
+
+## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
 | Attendees who see a style on their head within 2 minutes | n/a (new) | 90% | Hand count at the demo block |
 | Frame rate on the reference phones | n/a (new) | 24 fps or higher | Frame counter in the dev panel |
 
-## 9. Scope and delivery
+## 10. Scope and delivery
 
 In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Ship date: the workshop date, not yet fixed (see open questions).
 
-## 10. Decisions
+## 11. Decisions
 
 | Decision | Why | Alternatives rejected |
 |---|---|---|
 | Client landmarks plus flat SVG hair | Free per frame, honest about quality. | Server image model per frame (not live; costs money per frame); 3D hair meshes (art cost far above a one-hour demo) |
 
-## 11. Open questions and assumptions
+## 12. Open questions and assumptions
 
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|

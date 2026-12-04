@@ -42,8 +42,6 @@ Expected flow:
 4. Taps "Delete all my looks". Everything is gone from the list and from storage.
 5. Does nothing for 7 days. Their data is gone.
 
-Constraints: Firebase Auth issues the identity. The Google provider needs one console click, because Terraform cannot create its OAuth client. Firestore TTL deletes late, so the API also ignores expired looks.
-
 ## 6. User stories
 
 - As an attendee, I want to know what is stored and for how long so that I can decide to use it.
@@ -71,24 +69,30 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | NFR-1 | Images are never public. They load only through the API with the user's token. | Should (proposed) | Request an image URL without a token; the API answers 401. The bucket has no public access. |
 | NFR-2 | `terraform destroy` removes everything in the project. | Should (proposed) | Run `terraform destroy` on the presenter project; it finishes in one run. |
 
-## 8. Success metrics
+## 8. Constraints and assumptions
+
+- Firebase Auth issues the identity.
+- The Google provider needs one console click, because Terraform cannot create its OAuth client.
+- Firestore TTL deletes late, so the API also ignores expired looks.
+
+## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
 | Cross-user reads that succeed | n/a (new) | 0 | Go test and a manual check with two accounts |
 | Objects left after Delete all | n/a (new) | 0 | Bucket listing after delete |
 
-## 9. Scope and delivery
+## 10. Scope and delivery
 
 In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Ship date: the workshop date, not yet fixed (see open questions).
 
-## 10. Decisions
+## 11. Decisions
 
 | Decision | Why | Alternatives rejected |
 |---|---|---|
 | Firebase Auth, Google | Asked for; no password code. | Anonymous session token (weaker story for a gcp demo); Allowlist of emails (a public workshop, not a private tool) |
 
-## 11. Open questions and assumptions
+## 12. Open questions and assumptions
 
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|

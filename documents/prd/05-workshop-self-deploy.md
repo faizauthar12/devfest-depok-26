@@ -33,8 +33,6 @@ A hands-on cloud session fails when 100 people share one stack: one bill, one qu
 
 Today: none. This is new; `master` holds only documents and a scaffold.
 
-Cloud Build takes minutes per image and quotas are per project, so 100 builds do not collide. Builds start before the demo block. The presenter's own build is rehearsed once on a fresh project.
-
 Expected flow:
 
 1. Before the event the attendee follows the checklist: project, billing, credits, Cloud Shell, repo cloned.
@@ -68,25 +66,31 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 |---|---|---|---|
 | NFR-1 | Deploy fits the 15 minute block. The rehearsal timing is written into TRD-05. | Should (proposed) | Rehearse on a fresh project with a stopwatch; the total is 15 minutes or less and is written into TRD-05. |
 
-## 8. Success metrics
+## 8. Constraints and assumptions
+
+- Cloud Build takes minutes per image and quotas are per project, so 100 builds do not collide.
+- Builds start before the demo block.
+- The presenter's own build is rehearsed once on a fresh project.
+
+## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
 | Attendees with a working URL by minute 60 | new | 80% | Hand count at the end |
 | Stacks destroyed within a week | new | 100% | Billing export or a follow-up message |
 
-## 9. Scope and delivery
+## 10. Scope and delivery
 
 In scope: the requirements above, built on branch `final`. Out of scope: the non-goals. Ship date is the workshop date, not yet fixed (see open questions).
 
-## 10. Decisions
+## 11. Decisions
 
 | Decision | Why | Alternatives rejected |
 |---|---|---|
 | One stack per attendee | Real GCP flow; one person's spend cannot hit another. | Public prebuilt image (attendees build their own images) |
 | One shared stack | Needs a user cap and one bill. |  |
 
-## 11. Open questions and assumptions
+## 12. Open questions and assumptions
 
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|
