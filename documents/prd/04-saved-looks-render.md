@@ -103,3 +103,4 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 | Q1 | Does the Devfest credit cover Vertex AI image output? The presenter assumes it does not matter: the workshop shows how a product is built end to end. | Presenter | closed |
 | Q2 | Who pays for renders: each attendee's own credit, the presenter stack only, or no render at all? | Presenter | open |
 | Q4 | Built. A deployed render returned a 33 KB JPEG and the third render left 0 of 3. A render of a real face is not judged. | Presenter | open |
+| Q5 | The generated photo is now the main feature, not an extra button. Each try saves a look and spends one of 3 renders. | Presenter | open |

@@ -2,6 +2,14 @@
 
 Newest first. Format follows Keep a Changelog; see `AGENTS.md`.
 
+## 2026-12-05 00:45 (GMT+7)
+
+### Changed
+
+- **Breaking:** Frontend: the live hair overlay, Hide my hair and Save look are gone. One button, "Try <style> on me", generates a real photo of you with that haircut and shows before and after.
+- Backend: each catalog style has a `description` used in the render prompt. `anchors` is removed from `GET /api/catalog`.
+- Deploy: the web image no longer ships the hair segmenter or style SVGs.
+
 ## 2026-12-05 00:20 (GMT+7)
 
 ### Changed

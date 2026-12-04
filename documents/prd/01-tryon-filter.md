@@ -102,8 +102,9 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|
-| Q1 | Is flat SVG quality good enough from the back row? Check at rehearsal. | Presenter | open |
+| Q1 | Closed: flat SVG quality was not good enough. Replaced by a generated photo. | Presenter | closed |
 | Q2 | Which two phones are the reference devices? | Presenter | open |
 | Q4 | Load size is measured (about 8.8 MB, see C4). Time to first overlay on venue wifi and the supported browser list are not set. | Presenter | open |
 | Q3 | UI direction is not set: app name, logo, palette, typeface and the three dials (energy, rhythm, motion). Until `frontend/DESIGN.md` exists, any screen is a draft without direction. | Presenter | open |
-| Q5 | Built, deployed, but never run with a real camera. The first live check found both model files answering 403, so the camera could not start. Fixed and redeployed. Overlay alignment and hair hiding are untested. | Presenter | open |
+| Q5 | The live overlay is removed. The presenter saw it and said it looked cartoonish. The product is now: camera, pick a style, tap, get a generated photo of yourself with that haircut. FR-3 and FR-4 no longer apply. | Presenter | closed |
+| Q6 | This PRD's title and FR-1 to FR-5 still describe a live filter. They need a rewrite to match the generated photo. Until then section 12 and TRD-01 are the truth. | Presenter | open |

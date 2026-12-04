@@ -6,7 +6,7 @@ Engineering reference for `backend`, `frontend` and `terraform`. Each document c
 
 | # | Document | Covers |
 |---|---|---|
-| 01 | [Camera and overlay](01-camera-and-overlay.md) | `getUserMedia`, Face Landmarker, Hair Segmenter, canvas compositor, measurements |
+| 01 | [Camera and face tracking](01-camera-and-overlay.md) | `getUserMedia`, Face Landmarker, measurements, the one snapshot |
 | 02 | [Gemma analysis](02-gemma-analysis.md) | `POST /api/analyze`, prompt, JSON validation, catalog check, rate limit |
 | 03 | [API, auth, storage](03-api-auth-storage.md) | Layers, `registeredRoutes`, Firebase token guard, Firestore and GCS layout, delete |
 | 04 | [Render and saved looks](04-render-and-saved-looks.md) | `POST /api/looks`, render counter, image model, expiry |

@@ -85,7 +85,9 @@ try:
     bd, hh = mp({}, {"frame": ("f.jpg", img)})
     call("5 render (expect 200)", "POST", f"/api/looks/{lid}/render", bd, hh)
     call("6 list (expect 1 look, hasRender true)", "GET", "/api/looks")
-    call("7 render image (expect jpeg)", "GET", f"/api/looks/{lid}/image/render")
+    st, b = call("7 render image (expect jpeg)", "GET", f"/api/looks/{lid}/image/render")
+    if st == 200:
+        open(TMP + "/render.jpg", "wb").write(b)  # kept so a person can look at it
     call("8 snapshot image", "GET", f"/api/looks/{lid}/image/snapshot")
 finally:
     call("9 delete all (expect 204)", "DELETE", "/api/looks")

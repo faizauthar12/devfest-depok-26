@@ -26,7 +26,7 @@ Hairstyle try-on workshop. Svelte frontend, Go backend, Terraform, all on GCP. D
 
 ## Deploy checks
 
-- Check the page title at `/`, both `mediapipe/*` model files, and `/api/catalog` after every web build. Run `scripts/smoke.py` after every API build. Read the body and the size, not only the status.
+- Check the page title at `/`, `mediapipe/face_landmarker.task` (3,758,596 bytes), and `/api/catalog` after every web build. Run `scripts/smoke.py` after every API build. Read the body and the size, not only the status.
 - The web image is built on Cloud Build with no BuildKit. Do not use `ADD --chmod`; run `chmod -R a+rX` after the copy.
 
 ## Terraform rules

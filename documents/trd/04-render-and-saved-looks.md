@@ -10,7 +10,7 @@ Save a look, render a realistic image, count renders, delete. Out of scope: rout
 
 ## 2. How it works today
 
-Built. `lookService` owns consent, save, list, image fetch and delete. `renderService` takes the counter in a Firestore transaction, calls the image model, recompresses to JPEG under 400 KB, stores it and marks the look. A failed render gives the count back.
+Built. One tap on "Try <style> on me" freezes the camera frame, saves it as a look, and asks the image model for the same photo with the chosen haircut. The page shows before and after side by side. `renderService` owns the counter, the model call and the stored JPEG.
 
 ## 3. Requirements
 
@@ -106,4 +106,7 @@ Not run: a render of a real face. Credit coverage of Vertex image output is unco
 | 3 | One render per look. A second needs a product decision. | assumed | None, a decision | Presenter | open |
 | 7 | The render counter is per user and counts attempts that reached the model. A failure before the model call does not spend one. | ran (2026-12-04), tests | None | Presenter | closed |
 | 8 | The default image model is `gemini-3.1-flash-lite-image` (`IMAGE_MODEL`): 3 to 5 s against 16 to 18 s for `gemini-nano-banana-2.1`. On a CC0 portrait both returned photorealistic hair with the shirt, hand and background kept. Identity match was not verified, because the image check cannot compare faces. | ran (2026-12-04), 4 renders | Compare both on your own face at rehearsal | Presenter | open |
-| 9 | The page shows the render inline after Render realistic, and also keeps it in My looks. | ran (2026-12-04), deployed | None | Presenter | closed |
+| 9 | The page shows before and after side by side after a try, and keeps the look in My looks. | ran (2026-12-04), deployed | None | Presenter | closed |
+| 10 | The render prompt uses the style's `description` from the catalog and tells the model to change only the hair. On a CC0 portrait four styles came back as photographs with the face, teeth, shirt, hand and background unchanged. | ran (2026-12-04), 4 renders and 1 deployed render | None | Presenter | closed |
+| 11 | Weak spots seen: long hair on a short-haired man looks a little like a cutout, hair colour drifts cooler, and a quiff kept the sides longer than asked. Identity on the presenter's own face is not checked. | ran (2026-12-04), image review | Try all 12 styles on your own face | Presenter | open |
+| 12 | Three generated photos per user is the cap. With no live preview, that is three tries in total. | read in code | Decide whether to raise it for the demo | Presenter | open |

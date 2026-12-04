@@ -18,7 +18,8 @@ flowchart LR
 - Two Cloud Run services behind one nginx origin. The browser never calls the API host, so there is no CORS.
 - Terraform owns what does not change per release. `cloudbuild.yaml` creates both services and swaps images.
 - Gemma never draws and never guesses gender. The catalog is the only source of style ids.
-- The catalog lives once, in `backend/internal/catalog/catalog.json`. `GET /api/catalog` serves it. SVG art lives in `frontend/static/styles/`.
+- The catalog lives once, in `backend/internal/catalog/catalog.json`. `GET /api/catalog` serves it. Each style has a text description that goes into the render prompt.
+- There is no live filter. The user's new haircut is a generated photo, made on tap from one camera frame.
 - Each attendee runs one stack in their own project. No shared user cap, no global counter.
 - Terraform state is local. See TRD-05 open items.
 - All model calls go through Vertex AI under the runtime service account. There is no API key and no secret.
