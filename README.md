@@ -18,7 +18,7 @@ You need a GCP project first. Create one in the [Cloud console](https://console.
 4. Copy the key. Keys made in AI Studio are limited to the Gemini API by default. A key with no limit is rejected.
 5. Keep it out of Git and out of the frontend. The deploy step stores it in Secret Manager.
 
-Free tier covers Gemma 4 and the Gemini Flash-Lite models, with no billing. The image render model needs billing on the project. Free tier content may be used by Google to improve its products, and the app says so before it sends a photo.
+Free tier covers Gemma 4 and the Gemini Flash-Lite models, with no billing. The image render models returned 429 quota on a free-tier project, so rendering needs billing on the project. Free tier content may be used by Google to improve its products, and the app says so before it sends a photo.
 
 Check it works:
 
@@ -29,14 +29,14 @@ curl -s "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-26b-a4b
   -d '{"contents":[{"parts":[{"text":"Reply with one word."}]}]}'
 ```
 
-A reply with `candidates` means the key works. Images to Gemma returned 400 for some users since 2026-11-01. Test with a small JPEG before you rely on it, and use `gemini-3.5-flash-lite` if it fails.
+A reply with `candidates` means the key works. Gemma answers images, but it often returns 503 "high demand". The app retries once, then falls back to `gemini-3.5-flash-lite`.
 
 ### 2. Firebase project (Google sign-in)
 
 Use a non-production project. Everything here is the Firebase console.
 
 1. Open [console.firebase.google.com](https://console.firebase.google.com), choose Add project, and pick the same GCP project. Skip Analytics.
-2. Build, Authentication, Get started, Sign-in method. Enable Google, set a support email, Save.
+2. Build, Authentication, click Get started (Identity Toolkit answers CONFIGURATION_NOT_FOUND until you do), then Sign-in method. Enable Google, set a support email, Save.
 3. Project settings, General, Your apps, add a web app. Copy the config values. They are public and go into the build.
 4. After the first deploy: Authentication, Settings, Authorized domains, add the host of your web URL. Without it, sign-in fails with `auth/unauthorized-domain`.
 

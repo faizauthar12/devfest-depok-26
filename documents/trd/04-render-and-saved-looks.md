@@ -90,7 +90,9 @@ A render is the user's own frame sent to the Gemini API on a tap. Objects are pr
 
 ## 8. Verification
 
-Nothing has run yet; every check below is planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; go-genai's own examples still name `gemini-2.5-flash-image`, which Google lists as retiring on 2027-03-15.
+Two render calls ran 2026-12-04 and hit the free-tier quota.
+
+No image came back. Everything else below is planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; go-genai's own examples still name `gemini-2.5-flash-image`, which Google lists as retiring on 2027-03-15.
 
 - `go test ./...` with a fake store and fake model: three renders pass, the fourth is 429002, a failed call restores the count, two goroutines at count 2 allow one.
 - One real render on the Gemini API before `final` is tagged.
@@ -101,5 +103,5 @@ Nothing has run yet; every check below is planned. SDK call shapes were read in 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
 | 1 | Welcome and free-trial credit cannot pay for Gemini API image output. A render needs a prepaid Gemini balance. | read in docs (2026-12-04) | Run one render on a fresh project that holds the event credit, then read the billing report | Organizer | open |
-| 2 | `gemini-nano-banana-2.1` (GA 2026-10-06) returns an inline image for an edit prompt. It lists the same per-image price as `gemini-3.1-flash-lite-image` and adds better character consistency, which matters for keeping the user's face. `gemini-2.5-flash-image` retires on 2027-03-15 and is not used. | read in docs (2026-12-04) | One real render with a paid key | Presenter | open |
+| 2 | `gemini-nano-banana-2.1` and `gemini-3.1-flash-lite-image` both returned 429 "exceeded your current quota" on a free-tier project, in 0.2 s. So no render works until billing is linked. Output format and edit quality are not seen. | ran (2026-12-04), 2 calls | Link billing on a test project, run one render, read the billing report | Presenter | open |
 | 3 | One render per look. A second needs a product decision. | assumed | None, a decision | Presenter | open |

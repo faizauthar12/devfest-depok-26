@@ -75,7 +75,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C1 | Gemma 4 takes image and text and returns text only. It cannot draw. | read in docs (2026-12-04) |
 | C2 | The Gemini API key lives in Secret Manager and is read by the API service. | assumed |
 | C3 | Gemma 4 on the Gemini API is free tier only. Free tier content is used to improve Google products and reviewers may read it. | read in docs (2026-12-04) |
-| C4 | Image requests to `gemma-4-26b-a4b-it` and `gemma-4-31b-it` returned 400 INVALID_ARGUMENT for several users from 2026-11-01. No fix was found as of 2026-12-04. | read online (forum thread, 2026-12-04) |
+| C4 | Gemma 4 image requests worked on 2026-12-04 despite forum reports of 400 errors from 2026-11-01. The model often answers 503 "high demand". | ran (2026-12-04), 16 calls |
 
 ## 9. Success metrics
 
@@ -99,4 +99,4 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|
 | Q1 | Which reads hair type better, `gemma-4-26b-a4b-it` or `gemma-4-31b-it`? Compare on five faces. | Presenter | open |
-| Q2 | Does an image request to Gemma 4 work today? If not, `gemini-3.5-flash-lite` reads the photo and Gemma stays in the story as a one-variable swap. Confirm after one real call. | Presenter | open |
+| Q2 | At the event hour, does Gemma 4 stay available? The fallback `gemini-3.5-flash-lite` answers when it does not. | Presenter | open |

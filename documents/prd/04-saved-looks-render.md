@@ -75,7 +75,8 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C1 | The image models have no free tier. Each project needs a billing account with a prepaid Gemini balance. | read in docs (2026-12-04) |
 | C2 | The Google Cloud Welcome credit and free-trial credit cannot pay for Gemini API usage. Only some other credits can, after a Prepay balance exists. | read in docs (2026-12-04) |
 | C3 | The event gives each attendee a GCP credit. The ticket listing says "Cloud Credits". | read online (2026-12-04) |
-| C5 | That GCP credit pays for Gemini API image output. | assumed |
+| C5 | A free-tier project cannot render. Both image models returned 429 quota on 2026-12-04. | ran (2026-12-04), 2 calls |
+| C6 | The event's GCP credit pays for Gemini API image output. | assumed |
 | C4 | Output carries a SynthID watermark. | read in docs (2026-12-04) |
 
 ## 9. Success metrics

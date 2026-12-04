@@ -20,9 +20,9 @@ None. New feature; nothing exists on `master`.
 | F2 | The JPEG magic bytes are checked. A body over 1 MB is refused before it is read in full. | FR-2 |
 | F3 | Measurement ratios are range-checked. Out of range is a 400. | FR-2 |
 | F4 | The prompt lists only catalog styles allowed by the filter: id, name, suited face shapes and hair types. | FR-3 |
-| F5 | The model comes from env `ANALYZE_MODEL`. It is `gemma-4-26b-a4b-it` if the rehearsal image call passes (open item 1), otherwise `gemini-3.5-flash-lite`. The choice is recorded in section 8. The client is `google.golang.org/genai` with `BackendGeminiAPI` and the key from the secret env var. The older `github.com/google/generative-ai-go` is deprecated and not used. | FR-4 |
+| F5 | The model comes from env `ANALYZE_MODEL`, default `gemma-4-26b-a4b-it`. Env `ANALYZE_FALLBACK_MODEL`, default `gemini-3.5-flash-lite`, answers when Gemma returns 503 twice. The client is `google.golang.org/genai` with `BackendGeminiAPI` and the key from the secret env var. The older `github.com/google/generative-ai-go` is deprecated and not used. | FR-4 |
 | F6 | The prompt asks for JSON only and sets `ResponseMIMEType: application/json`; `ResponseSchema` is added only if `gemma-4-*` accepts it. The service parses the text, checks every enum and drops style ids not in the filtered catalog. | FR-4, FR-5 |
-| F7 | Zero valid picks or unparseable output triggers one retry. A second failure is a 502. | FR-5 |
+| F7 | Zero valid picks or unparseable output triggers one retry. A 503 from the model triggers one retry after 2 seconds, then the same fallback model. A second failure is a 502. | FR-5 |
 | F8 | At most 3 picks return, ranked, each with a reason of 200 characters or less. | FR-4 |
 | F9 | One call per user per 5 seconds, held in memory. A call inside the window is a 429. | FR-6 |
 | N1 | 8 seconds at p95 end to end. | NFR-1 |
@@ -94,7 +94,7 @@ The prompt never asks for gender, age or ethnicity. The image is sent to the Gem
 
 ## 8. Verification
 
-Nothing has run yet; every check below is planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; no code was executed.
+Ran 2026-12-04 against the real API with one key and one synthetic 512 px JPEG: 16 Gemma calls, 1 fallback call. No Go code exists yet; the Go checks below are planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; no code was executed.
 
 - `go test ./...` with a fake Gemini client: unknown ids dropped, bad enums rejected, picks capped at 3, retry happens once.
 - Route table test (TRD-03) lists `/api/analyze` as `authUser`.
@@ -104,8 +104,8 @@ Nothing has run yet; every check below is planned. SDK call shapes were read in 
 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
-| 1 | `gemma-4-26b-a4b-it` and `gemma-4-31b-it` accept an image on the Gemini API. Forum reports say image requests returned 400 INVALID_ARGUMENT from 2026-11-01, with no fix found. | read in docs (2026-12-04), conflicts with a forum thread | One real call with a key and a small JPEG | Presenter | open |
-| 2 | Fallback if Gemma rejects images: `gemini-3.5-flash-lite`. It is GA, free tier, reads images and supports structured output. `gemini-3.1-flash-lite` shuts down 2027-05-07 and `gemini-2.5-flash` routes to `gemini-3.5-flash-lite` from 2026-12-01, so those are not used. | read in docs (2026-12-04) | One real call to `gemini-3.5-flash-lite` with a small JPEG | Presenter | open |
-| 3 | Structured output lists Gemma 4 26B A4B IT in the Vertex docs. The Gemini API page for Gemma does not say. JSON mode without a schema is only a strong hint, so Go validation and one retry stay. | read in docs (2026-12-04) | One real call with `ResponseSchema` set | Presenter | open |
-| 4 | Gemma 4 on the Gemini API is free tier only, so Google may use the photo to improve its products (PRD-03 C4). | read in docs (2026-12-04) | None, an accepted cost; the consent line says it | Presenter | open |
+| 1 | `gemma-4-26b-a4b-it` accepts a JPEG on the Gemini API. A 512 px synthetic face returned 200 in 2 to 10 s. `gemma-4-31b-it` returned 503 on its one try. The 400 reported on the forum did not appear. | ran (2026-12-04), 1 image, 1 key | Repeat with 5 real faces at rehearsal | Presenter | open |
+| 2 | `gemma-4-26b-a4b-it` returns 503 UNAVAILABLE ("high demand") often. In 16 calls over about 4 minutes, 8 returned 200 and 8 returned 503. The retry must cover 503 with a short wait, and the UI needs a "busy, try again" message. | ran (2026-12-04), 16 calls | Re-run at the event hour; add one retry with 2 s backoff | Presenter | open |
+| 3 | `gemini-3.5-flash-lite` with `responseSchema` returned 200 in 4.3 s with valid JSON that matched the enums. It is the fallback when Gemma is busy. | ran (2026-12-04), 1 call | Wire the fallback in `final` | Presenter | open |
+| 4 | Gemma 4 with `responseMimeType: application/json` and `responseSchema` returned parseable JSON in every 200 response (6 of 6). The schema is accepted. Go validation and one retry stay, because 503 is the common failure, not bad JSON. | ran (2026-12-04), 6 parseable replies | None | Presenter | closed |
 | 5 | The rate limit resets on restart. Accepted for a workshop. | assumed | None, a decision | Presenter | open |
