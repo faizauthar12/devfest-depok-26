@@ -1,0 +1,394 @@
+{
+  "styles": [
+    {
+      "id": "fade",
+      "name": "Fade",
+      "gender": "men",
+      "faceShapes": [
+        "oval",
+        "square",
+        "round"
+      ],
+      "hairTypes": [
+        "straight",
+        "wavy"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "pompadour",
+      "name": "Pompadour",
+      "gender": "men",
+      "faceShapes": [
+        "oval",
+        "square",
+        "diamond"
+      ],
+      "hairTypes": [
+        "straight",
+        "wavy"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "undercut",
+      "name": "Undercut",
+      "gender": "men",
+      "faceShapes": [
+        "oval",
+        "round",
+        "heart"
+      ],
+      "hairTypes": [
+        "straight",
+        "wavy",
+        "curly"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "crew_cut",
+      "name": "Crew cut",
+      "gender": "men",
+      "faceShapes": [
+        "oval",
+        "square",
+        "oblong"
+      ],
+      "hairTypes": [
+        "straight",
+        "coily"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "curtains",
+      "name": "Curtains",
+      "gender": "men",
+      "faceShapes": [
+        "oval",
+        "heart",
+        "oblong"
+      ],
+      "hairTypes": [
+        "straight",
+        "wavy"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "quiff",
+      "name": "Quiff",
+      "gender": "men",
+      "faceShapes": [
+        "oval",
+        "round",
+        "diamond"
+      ],
+      "hairTypes": [
+        "straight",
+        "wavy",
+        "curly"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "bob",
+      "name": "Bob",
+      "gender": "women",
+      "faceShapes": [
+        "oval",
+        "heart",
+        "diamond"
+      ],
+      "hairTypes": [
+        "straight",
+        "wavy"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "long_layers",
+      "name": "Long layers",
+      "gender": "women",
+      "faceShapes": [
+        "oval",
+        "round",
+        "square"
+      ],
+      "hairTypes": [
+        "straight",
+        "wavy",
+        "curly"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "pixie",
+      "name": "Pixie",
+      "gender": "women",
+      "faceShapes": [
+        "oval",
+        "heart",
+        "diamond"
+      ],
+      "hairTypes": [
+        "straight",
+        "wavy"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "shag",
+      "name": "Shag",
+      "gender": "women",
+      "faceShapes": [
+        "oval",
+        "oblong",
+        "square"
+      ],
+      "hairTypes": [
+        "wavy",
+        "curly"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "wolf_cut",
+      "name": "Wolf cut",
+      "gender": "women",
+      "faceShapes": [
+        "oval",
+        "round",
+        "diamond"
+      ],
+      "hairTypes": [
+        "wavy",
+        "curly"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "bun",
+      "name": "Bun",
+      "gender": "women",
+      "faceShapes": [
+        "oval",
+        "round",
+        "square",
+        "heart"
+      ],
+      "hairTypes": [
+        "straight",
+        "wavy",
+        "curly",
+        "coily"
+      ],
+      "anchors": {
+        "forehead": [
+          0.5,
+          0.18
+        ],
+        "leftTemple": [
+          0.18,
+          0.3
+        ],
+        "rightTemple": [
+          0.82,
+          0.3
+        ],
+        "crown": [
+          0.5,
+          0.02
+        ]
+      }
+    }
+  ]
+}
