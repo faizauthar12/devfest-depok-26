@@ -44,6 +44,7 @@ const (
 	CodeTooLarge     = 413001
 	CodeTooSoon      = 429001
 	CodeRenderCap    = 429002
+	CodeDailyCap     = 429003
 	CodeInternal     = 500001
 	CodeModelFailed  = 502001
 	CodeRenderFailed = 502002

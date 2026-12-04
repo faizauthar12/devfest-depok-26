@@ -30,6 +30,9 @@ func client(t *testing.T) *firestore.Client {
 
 var seq atomic.Int64
 
+// day returns a fresh day key, so tests never share the count shared by every user.
+func day() string { return "d-" + uid() }
+
 func uid() string { return "u" + time.Now().Format("150405.000000") + string(rune('a'+seq.Add(1)%26)) }
 
 func TestUserDefaultsAndConsent(t *testing.T) {
@@ -53,29 +56,29 @@ func TestTakeRenderStopsAtLimitAndGiveBackNeverGoesNegative(t *testing.T) {
 	r := NewUserRepository(client(t))
 	ctx, id := context.Background(), uid()
 	for i := int64(0); i < 3; i++ {
-		left, err := r.TakeRender(ctx, id, 3)
+		left, err := r.TakeRender(ctx, id, day(), 3, 1000)
 		if err != nil || left != 2-i {
 			t.Fatalf("take %d: left=%d err=%v", i, left, err)
 		}
 	}
-	if _, err := r.TakeRender(ctx, id, 3); !errors.Is(err, ErrCap) {
+	if _, err := r.TakeRender(ctx, id, day(), 3, 1000); !errors.Is(err, ErrCap) {
 		t.Fatalf("fourth take err = %v", err)
 	}
-	if err := r.GiveBackRender(ctx, id); err != nil {
+	if err := r.GiveBackRender(ctx, id, day()); err != nil {
 		t.Fatal(err)
 	}
-	if left, err := r.TakeRender(ctx, id, 3); err != nil || left != 0 {
+	if left, err := r.TakeRender(ctx, id, day(), 3, 1000); err != nil || left != 0 {
 		t.Fatalf("after give back: left=%d err=%v", left, err)
 	}
 	fresh := uid()
 	_ = r.SetConsent(ctx, fresh, time.Now())
-	if err := r.GiveBackRender(ctx, fresh); err != nil {
+	if err := r.GiveBackRender(ctx, fresh, day()); err != nil {
 		t.Fatal(err)
 	}
 	if u, _ := r.Get(ctx, fresh); u.Renders != 0 {
 		t.Fatalf("renders went to %d", u.Renders)
 	}
-	if err := r.GiveBackRender(ctx, uid()); err == nil {
+	if err := r.GiveBackRender(ctx, uid(), day()); err == nil {
 		t.Fatal("give back on a missing user must error")
 	}
 }
@@ -89,7 +92,7 @@ func TestTakeRenderParallelNeverExceedsLimit(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if _, err := r.TakeRender(ctx, id, 3); err == nil {
+			if _, err := r.TakeRender(ctx, id, day(), 3, 1000); err == nil {
 				ok.Add(1)
 			}
 		}()
@@ -172,7 +175,7 @@ func TestClosedClientSurfacesErrors(t *testing.T) {
 	if err := u.SetConsent(ctx, "x", time.Now()); err == nil {
 		t.Error("consent must fail")
 	}
-	if _, err := u.TakeRender(ctx, "x", 3); err == nil || errors.Is(err, ErrCap) {
+	if _, err := u.TakeRender(ctx, "x", day(), 3, 1000); err == nil || errors.Is(err, ErrCap) {
 		t.Errorf("take err = %v", err)
 	}
 	if _, err := l.Create(ctx, "x", models.Look{}); err == nil {
@@ -200,10 +203,10 @@ func TestCorruptDocumentsSurfaceErrors(t *testing.T) {
 	if _, err := u.Get(ctx, id); err == nil {
 		t.Error("get must fail on a corrupt user")
 	}
-	if _, err := u.TakeRender(ctx, id, 3); err == nil || errors.Is(err, ErrCap) {
+	if _, err := u.TakeRender(ctx, id, day(), 3, 1000); err == nil || errors.Is(err, ErrCap) {
 		t.Errorf("take err = %v", err)
 	}
-	if err := u.GiveBackRender(ctx, id); err == nil {
+	if err := u.GiveBackRender(ctx, id, day()); err == nil {
 		t.Error("give back must fail on a corrupt user")
 	}
 	// A look whose createdAt is text instead of a time.
@@ -216,5 +219,78 @@ func TestCorruptDocumentsSurfaceErrors(t *testing.T) {
 	}
 	if _, err := l.List(ctx, id, time.Now()); err == nil {
 		t.Error("list must fail on a corrupt look")
+	}
+}
+
+func TestDailyCeilingIsSharedByEveryUserAndGivenBack(t *testing.T) {
+	c := client(t)
+	r := NewUserRepository(c)
+	ctx, d := context.Background(), day()
+	alice, bob, carol := uid(), uid(), uid()
+	for _, u := range []string{alice, bob} {
+		if _, err := r.TakeRender(ctx, u, d, 3, 2); err != nil {
+			t.Fatalf("take: %v", err)
+		}
+	}
+	if _, err := r.TakeRender(ctx, carol, d, 3, 2); !errors.Is(err, ErrDailyCap) {
+		t.Fatalf("third take of the day err = %v", err)
+	}
+	if u, _ := r.Get(ctx, carol); u.Renders != 0 {
+		t.Fatalf("a refused take spent a render: %d", u.Renders)
+	}
+	// Another day is not affected.
+	if _, err := r.TakeRender(ctx, carol, day(), 3, 2); err != nil {
+		t.Fatalf("other day: %v", err)
+	}
+	// Giving one back frees a slot for the same day.
+	if err := r.GiveBackRender(ctx, alice, d); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.TakeRender(ctx, carol, d, 3, 2); err != nil {
+		t.Fatalf("after give back: %v", err)
+	}
+	var got models.RenderDay
+	snap, err := c.Collection("renderDays").Doc(d).Get(ctx)
+	if err != nil || snap.DataTo(&got) != nil || got.Count != 2 {
+		t.Fatalf("day count = %d err=%v, want 2", got.Count, err)
+	}
+}
+
+func TestDailyCeilingHoldsUnderParallelUsers(t *testing.T) {
+	r := NewUserRepository(client(t))
+	ctx, d := context.Background(), day()
+	var wg sync.WaitGroup
+	var ok atomic.Int64
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if _, err := r.TakeRender(ctx, uid(), d, 3, 3); err == nil {
+				ok.Add(1)
+			}
+		}()
+	}
+	wg.Wait()
+	if ok.Load() != 3 {
+		t.Fatalf("%d users got a render, want 3", ok.Load())
+	}
+}
+
+func TestCorruptDayDocumentSurfacesErrors(t *testing.T) {
+	c := client(t)
+	r := NewUserRepository(c)
+	ctx, d := context.Background(), day()
+	if _, err := c.Collection("renderDays").Doc(d).Set(ctx, map[string]any{"count": "lots"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.TakeRender(ctx, uid(), d, 3, 3); err == nil || errors.Is(err, ErrDailyCap) {
+		t.Errorf("take err = %v", err)
+	}
+	known := uid()
+	if err := r.SetConsent(ctx, known, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.GiveBackRender(ctx, known, d); err == nil {
+		t.Error("give back must fail on a corrupt day")
 	}
 }

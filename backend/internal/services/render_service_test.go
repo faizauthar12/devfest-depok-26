@@ -20,6 +20,7 @@ import (
 type fakeUsers struct {
 	mu      sync.Mutex
 	renders int64
+	days    map[string]int64
 	consent time.Time
 }
 
@@ -34,21 +35,27 @@ func (f *fakeUsers) SetConsent(_ context.Context, _ string, at time.Time) error 
 	f.consent = at
 	return nil
 }
-func (f *fakeUsers) TakeRender(_ context.Context, _ string, limit int64) (int64, error) {
+func (f *fakeUsers) TakeRender(_ context.Context, _, day string, limit, dailyLimit int64) (int64, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.renders >= limit {
 		return 0, repositories.ErrCap
 	}
+	if f.days[day] >= dailyLimit {
+		return 0, repositories.ErrDailyCap
+	}
+	if f.days == nil {
+		f.days = map[string]int64{}
+	}
 	f.renders++
+	f.days[day]++
 	return limit - f.renders, nil
 }
-func (f *fakeUsers) GiveBackRender(context.Context, string) error {
+func (f *fakeUsers) GiveBackRender(_ context.Context, _, day string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if f.renders > 0 {
-		f.renders--
-	}
+	f.renders = max(f.renders-1, 0)
+	f.days[day] = max(f.days[day]-1, 0)
 	return nil
 }
 
@@ -157,7 +164,7 @@ func newRig(t *testing.T) *rig {
 	c, _ := catalog.Load()
 	r := &rig{users: &fakeUsers{consent: time.Now()}, looks: &fakeLooks{looks: map[string]models.Look{}}, store: &fakeStore{objs: map[string][]byte{}}, model: &fakeImage{out: pngBytes()}}
 	ls := NewLookService(r.users, r.looks, r.store, c, time.Hour)
-	r.svc = NewRenderService(r.users, r.looks, ls, r.store, r.model, c, "img", 3)
+	r.svc = NewRenderService(r.users, r.looks, ls, r.store, r.model, c, "img", 3, 100)
 	return r
 }
 
@@ -262,5 +269,42 @@ func TestRenderRejectsNonJPEGFrame(t *testing.T) {
 	_, err := r.svc.Render(context.Background(), "u1", id, []byte("not a jpeg"))
 	if code(err) != apperr.CodeBadRequest || r.users.renders != 0 {
 		t.Fatalf("code=%d renders=%d", code(err), r.users.renders)
+	}
+}
+
+func TestRenderDailyCeilingStopsEveryUser(t *testing.T) {
+	r := newRig(t)
+	svc := r.svc.(*renderService)
+	svc.dailyLimit = 2
+	day := time.Date(2026, 12, 5, 23, 59, 0, 0, time.UTC)
+	svc.now = func() time.Time { return day }
+	for _, uid := range []string{"u1", "u2"} {
+		r.users.renders = 0 // a different user: the personal count starts again, the day count does not
+		if _, err := r.svc.Render(context.Background(), uid, r.addLook(t, uid), jpeg); err != nil {
+			t.Fatalf("%s: %v", uid, err)
+		}
+	}
+	r.users.renders = 0
+	_, err := r.svc.Render(context.Background(), "u3", r.addLook(t, "u3"), jpeg)
+	if code(err) != apperr.CodeDailyCap {
+		t.Fatalf("third render of the day code = %d, want %d", code(err), apperr.CodeDailyCap)
+	}
+	// The next UTC day starts a new count.
+	day = day.Add(2 * time.Minute)
+	if _, err := r.svc.Render(context.Background(), "u3", r.addLook(t, "u3"), jpeg); err != nil {
+		t.Fatalf("next day: %v", err)
+	}
+}
+
+func TestRenderFailureGivesTheDayCountBack(t *testing.T) {
+	r := newRig(t)
+	r.model.err = errors.New("refused")
+	if _, err := r.svc.Render(context.Background(), "u1", r.addLook(t, "u1"), jpeg); code(err) != apperr.CodeRenderFailed {
+		t.Fatalf("code = %d", code(err))
+	}
+	for day, n := range r.users.days {
+		if n != 0 {
+			t.Fatalf("day %s count = %d, want 0", day, n)
+		}
 	}
 }

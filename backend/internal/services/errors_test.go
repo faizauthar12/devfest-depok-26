@@ -34,11 +34,11 @@ func (f failUsers) SetConsent(c context.Context, u string, at time.Time) error {
 	}
 	return f.fakeUsers.SetConsent(c, u, at)
 }
-func (f failUsers) TakeRender(c context.Context, u string, l int64) (int64, error) {
+func (f failUsers) TakeRender(c context.Context, u, day string, l, d int64) (int64, error) {
 	if f.failTake {
 		return 0, boom
 	}
-	return f.fakeUsers.TakeRender(c, u, l)
+	return f.fakeUsers.TakeRender(c, u, day, l, d)
 }
 
 type failLooks struct {
@@ -169,7 +169,7 @@ func TestRenderServiceFailures(t *testing.T) {
 	ctx := context.Background()
 	u, l, s, c := parts()
 	mk := func(us repositories.IUserRepository, lk repositories.ILookRepository, st ImageStore, m ImageModel) IRenderService {
-		return NewRenderService(us, lk, NewLookService(us, lk, st, c, time.Hour), st, m, c, "img", 3)
+		return NewRenderService(us, lk, NewLookService(us, lk, st, c, time.Hour), st, m, c, "img", 3, 100)
 	}
 	img := &fakeImage{out: pngBytes()}
 	id, _ := NewLookService(u, l, s, c, time.Hour).Save(ctx, "a", "fade", "{}", jpeg)
@@ -261,14 +261,14 @@ func TestAnApperrAndWrap(t *testing.T) {
 
 type failGiveBack struct{ *fakeUsers }
 
-func (failGiveBack) GiveBackRender(context.Context, string) error { return boom }
+func (failGiveBack) GiveBackRender(context.Context, string, string) error { return boom }
 
 func TestRenderFailureStillReportsWhenGiveBackFails(t *testing.T) {
 	u, l, s, c := parts()
 	us := failGiveBack{u}
 	ls := NewLookService(us, l, s, c, time.Hour)
 	id, _ := ls.Save(context.Background(), "a", "fade", "{}", jpeg)
-	r := NewRenderService(us, l, ls, s, &fakeImage{err: boom}, c, "img", 3)
+	r := NewRenderService(us, l, ls, s, &fakeImage{err: boom}, c, "img", 3, 100)
 	_, err := r.Render(context.Background(), "a", id, jpeg)
 	want(t, "render + give back", err, apperr.CodeRenderFailed)
 }

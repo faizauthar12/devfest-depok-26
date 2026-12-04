@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"strconv"
+	"time"
 
 	"devfest26/internal/apperr"
 	"devfest26/internal/catalog"
@@ -29,11 +31,13 @@ type renderService struct {
 	catalog        *catalog.Catalog
 	imageModel     string
 	limit          int64
+	dailyLimit     int64
 	maxBytes       int
+	now            func() time.Time
 }
 
-func NewRenderService(userRepository repositories.IUserRepository, lookRepository repositories.ILookRepository, looks ILookService, store ImageStore, model ImageModel, c *catalog.Catalog, imageModel string, limit int64) IRenderService {
-	return &renderService{userRepository: userRepository, lookRepository: lookRepository, looks: looks, store: store, model: model, catalog: c, imageModel: imageModel, limit: limit, maxBytes: 400 << 10}
+func NewRenderService(userRepository repositories.IUserRepository, lookRepository repositories.ILookRepository, looks ILookService, store ImageStore, model ImageModel, c *catalog.Catalog, imageModel string, limit, dailyLimit int64) IRenderService {
+	return &renderService{userRepository: userRepository, lookRepository: lookRepository, looks: looks, store: store, model: model, catalog: c, imageModel: imageModel, limit: limit, dailyLimit: dailyLimit, maxBytes: 400 << 10, now: time.Now}
 }
 
 // Render takes the counter first so parallel clicks cannot pass the cap, and gives it back on failure.
@@ -52,19 +56,24 @@ func (s *renderService) Render(ctx context.Context, uid, id string, frame []byte
 	if !ok {
 		return 0, apperr.NewError(apperr.CodeBadRequest, "unknown style", nil)
 	}
-	left, err := s.userRepository.TakeRender(ctx, uid, s.limit)
+	// The day is fixed here so a failed render gives back to the same day it took from.
+	day := s.now().UTC().Format(time.DateOnly)
+	left, err := s.userRepository.TakeRender(ctx, uid, day, s.limit, s.dailyLimit)
 	if errors.Is(err, repositories.ErrCap) {
-		return 0, apperr.NewError(apperr.CodeRenderCap, "Live preview only", err)
+		return 0, apperr.NewError(apperr.CodeRenderCap, "You have used all "+strconv.FormatInt(s.limit, 10)+" of your photos.", err)
+	}
+	if errors.Is(err, repositories.ErrDailyCap) {
+		return 0, apperr.NewError(apperr.CodeDailyCap, "This demo reached its photo limit for today. Try again tomorrow.", err)
 	}
 	if err != nil {
 		return 0, apperr.NewError(apperr.CodeInternal, "Something Went Wrong", err)
 	}
 	if err := s.generate(ctx, uid, id, style, frame); err != nil {
-		if gerr := s.userRepository.GiveBackRender(context.WithoutCancel(ctx), uid); gerr != nil {
+		if gerr := s.userRepository.GiveBackRender(context.WithoutCancel(ctx), uid, day); gerr != nil {
 			slog.Error("give back render failed", "uid", uid, "err", gerr)
 		}
 		slog.Warn("render failed", "uid", uid, "err", err)
-		return 0, apperr.NewError(apperr.CodeRenderFailed, "Render failed, live preview still works", err)
+		return 0, apperr.NewError(apperr.CodeRenderFailed, "Could not generate the photo. Try again.", err)
 	}
 	return left, nil
 }

@@ -101,8 +101,6 @@
 			if (e instanceof ApiError && e.status === 403) {
 				pending = () => guarded(label, fn);
 				needConsent = true;
-			} else if (e instanceof ApiError && e.status === 429 && e.code === 429002) {
-				message = 'The 3 renders are used up.';
 			} else if (e instanceof ApiError) {
 				message = e.message;
 			} else {
@@ -259,7 +257,8 @@
 		</button>
 	</div>
 	{#if rendersLeft !== null}<p class="mt-1 text-xs text-muted">
-			{rendersLeft} of 3 renders left.
+			{rendersLeft}
+			{rendersLeft === 1 ? 'photo' : 'photos'} left.
 		</p>{/if}
 	{#if message}<p class="mt-2 text-sm" role="status">{message}</p>{/if}
 

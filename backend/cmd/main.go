@@ -21,6 +21,13 @@ import (
 	"devfest26/internal/utils"
 )
 
+// Each generated photo costs about $0.034, so these two numbers bound the bill:
+// 5 per user for life, and 300 a day across every user (about $10).
+const (
+	rendersPerUser = 5
+	rendersPerDay  = 300
+)
+
 func env(k, def string) string {
 	if v := os.Getenv(k); v != "" {
 		return v
@@ -59,7 +66,7 @@ func main() {
 	lookRepository := repositories.NewLookRepository(db)
 	analyze := services.NewAnalyzeService(model, cat, services.NewLimiter(5*time.Second), env("ANALYZE_MODEL", "gemma-4-26b-a4b-it-maas"), env("ANALYZE_FALLBACK_MODEL", "gemini-3.5-flash-lite"))
 	looks := services.NewLookService(userRepository, lookRepository, store, cat, retention)
-	render := services.NewRenderService(userRepository, lookRepository, looks, store, model, cat, env("IMAGE_MODEL", "gemini-3.1-flash-lite-image"), 3)
+	render := services.NewRenderService(userRepository, lookRepository, looks, store, model, cat, env("IMAGE_MODEL", "gemini-3.1-flash-lite-image"), rendersPerUser, rendersPerDay)
 
 	srv := &http.Server{
 		Addr:              ":" + env("PORT", "8080"),

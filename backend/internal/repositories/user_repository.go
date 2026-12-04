@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -15,10 +16,8 @@ import (
 type IUserRepository interface {
 	Get(ctx context.Context, uid string) (models.User, error)
 	SetConsent(ctx context.Context, uid string, at time.Time) error
-	// TakeRender adds one render in a transaction and returns ErrCap at the limit.
-	TakeRender(ctx context.Context, uid string, limit int64) (left int64, err error)
-	// GiveBackRender undoes one TakeRender, never below zero.
-	GiveBackRender(ctx context.Context, uid string) error
+	TakeRender(ctx context.Context, uid, day string, limit, dailyLimit int64) (left int64, err error)
+	GiveBackRender(ctx context.Context, uid, day string) error
 }
 
 type userRepository struct{ db *firestore.Client }
@@ -46,29 +45,53 @@ func (r *userRepository) SetConsent(ctx context.Context, uid string, at time.Tim
 	return err
 }
 
-func (r *userRepository) TakeRender(ctx context.Context, uid string, limit int64) (int64, error) {
+func (r *userRepository) dayRef(day string) *firestore.DocumentRef {
+	return r.db.Collection("renderDays").Doc(day)
+}
+
+// get reads a document into v inside a transaction. A missing document leaves v at its zero value.
+func get(tx *firestore.Transaction, ref *firestore.DocumentRef, v any) error {
+	snap, err := tx.Get(ref)
+	if status.Code(err) == codes.NotFound {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return snap.DataTo(v)
+}
+
+// TakeRender counts one render for the user and for the day in one transaction.
+// It returns ErrCap at the user's limit and ErrDailyCap at the limit shared by every user.
+func (r *userRepository) TakeRender(ctx context.Context, uid, day string, limit, dailyLimit int64) (int64, error) {
 	var left int64
 	err := r.db.RunTransaction(ctx, func(ctx context.Context, tx *firestore.Transaction) error {
 		var u models.User
-		snap, err := tx.Get(r.ref(uid))
-		if err != nil && status.Code(err) != codes.NotFound {
+		if err := get(tx, r.ref(uid), &u); err != nil {
 			return err
 		}
-		if err == nil {
-			if err := snap.DataTo(&u); err != nil {
-				return err
-			}
+		var d models.RenderDay
+		if err := get(tx, r.dayRef(day), &d); err != nil {
+			return err
 		}
 		if u.Renders >= limit {
 			return ErrCap
 		}
+		if d.Count >= dailyLimit {
+			return ErrDailyCap
+		}
 		left = limit - u.Renders - 1
-		return tx.Set(r.ref(uid), map[string]any{"renders": u.Renders + 1}, firestore.MergeAll)
+		return errors.Join(
+			tx.Set(r.ref(uid), map[string]any{"renders": u.Renders + 1}, firestore.MergeAll),
+			tx.Set(r.dayRef(day), map[string]any{"count": d.Count + 1}, firestore.MergeAll),
+		)
 	})
 	return left, err
 }
 
-func (r *userRepository) GiveBackRender(ctx context.Context, uid string) error {
+// GiveBackRender undoes one TakeRender for the same day. Neither count goes below zero.
+// It fails for a user who has no document: nothing was taken, so nothing is given back.
+func (r *userRepository) GiveBackRender(ctx context.Context, uid, day string) error {
 	return r.db.RunTransaction(ctx, func(ctx context.Context, tx *firestore.Transaction) error {
 		snap, err := tx.Get(r.ref(uid))
 		if err != nil {
@@ -78,9 +101,13 @@ func (r *userRepository) GiveBackRender(ctx context.Context, uid string) error {
 		if err := snap.DataTo(&u); err != nil {
 			return err
 		}
-		if u.Renders <= 0 {
-			return nil
+		var d models.RenderDay
+		if err := get(tx, r.dayRef(day), &d); err != nil {
+			return err
 		}
-		return tx.Set(r.ref(uid), map[string]any{"renders": u.Renders - 1}, firestore.MergeAll)
+		return errors.Join(
+			tx.Set(r.ref(uid), map[string]any{"renders": max(u.Renders-1, 0)}, firestore.MergeAll),
+			tx.Set(r.dayRef(day), map[string]any{"count": max(d.Count-1, 0)}, firestore.MergeAll),
+		)
 	})
 }
