@@ -67,6 +67,6 @@ Errors:
 
 ## 9. Open items
 
-| # | Item | Who decides | Status |
-|---|---|---|---|
-| 1 | | | open |
+| # | Item | Evidence | Check by | Who decides | Status |
+|---|---|---|---|---|---|
+| 1 | | assumed | | | open |

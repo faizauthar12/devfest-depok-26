@@ -69,22 +69,27 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | NFR-1 | 24 frames per second or better on an iPhone 12 or a 2022 mid-range Android. | Should (proposed) | Run the frame counter on both reference phones for 60 seconds; the average is 24 fps or higher. |
 | NFR-2 | Models load once and are cached. Works on venue wifi. | Should (proposed) | Reload on the second visit with the network throttled; models come from cache. |
 | NFR-3 | Controls are keyboard reachable and labelled. The camera view has a text alternative. | Should (proposed) | Tab through every control with the keyboard; each has a label and the camera view has a text alternative. |
+| NFR-4 | First load stays within a size and time budget for models and WASM on venue wifi. | Should (proposed) | Measure transferred bytes and time to first overlay on first load; set the budget from the measurement, then record it in TRD-01 section 8. |
+| NFR-5 | A list of supported browsers exists and each journey passes on each one. | Should (proposed) | Run the section 5 journeys on every listed browser; iOS Safari runs the CPU segmenter. |
 
 ## 8. Constraints and assumptions
 
-- Browsers allow the camera only on HTTPS; Cloud Run gives that.
-- In-app browsers (Instagram, LINE) often block Google sign-in popups, so attendees open the link in Chrome or Safari.
+| # | Constraint or assumption | Evidence |
+|---|---|---|
+| C1 | Browsers allow the camera only on HTTPS; Cloud Run serves HTTPS. | assumed |
+| C2 | In-app browsers (Instagram, LINE) often block Google sign-in popups, so attendees open the link in Chrome or Safari. | assumed |
+| C3 | The hair segmenter scrambles GPU categories on iOS Safari, so iOS uses the CPU delegate. | read in docs (2026-12-04), an issue report |
 
 ## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
-| Attendees who see a style on their head within 2 minutes | n/a (new) | 90% | Hand count at the demo block |
-| Frame rate on the reference phones | n/a (new) | 24 fps or higher | Frame counter in the dev panel |
+| Attendees who see a style on their head within 2 minutes | n/a (new) | 90% (assumed) | Hand count at the demo block |
+| Frame rate on the reference phones | n/a (new) | 24 fps or higher (assumed) | Frame counter in the dev panel |
 
 ## 10. Scope and delivery
 
-In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Ship date: the workshop date, not yet fixed (see open questions).
+In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Dates: see the milestone table in PRD-05, section 10.
 
 ## 11. Decisions
 
@@ -98,4 +103,5 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 |---|---|---|---|
 | Q1 | Is flat SVG quality good enough from the back row? Check at rehearsal. | Presenter | open |
 | Q2 | Which two phones are the reference devices? | Presenter | open |
+| Q4 | What are the load budget (NFR-4) and the supported browser list (NFR-5)? Set them after measuring, not before. | Presenter | open |
 | Q3 | UI direction is not set: app name, logo, palette, typeface and the three dials (energy, rhythm, motion). Until `frontend/DESIGN.md` exists, any screen is a draft without direction. | Presenter | open |

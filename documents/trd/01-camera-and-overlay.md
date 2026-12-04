@@ -26,6 +26,8 @@ None. New feature; nothing exists on `master`.
 | F8 | Model files and the WASM runtime are served by the web container, not a CDN. `FilesetResolver.forVisionTasks` points at the local WASM folder. | NFR-2 |
 | N1 | Frame work stays under 40 ms on a mid-range phone. If it does not, mask runs drop to every 6th frame. | NFR-1 |
 | N2 | No frame, landmark or mask leaves the browser. Only an explicit snapshot does. | FR-1 |
+| N3 | First load fits the budget set from measurement (PRD-01 Q4). Model files are cached after the first load. | NFR-4 |
+| N4 | The supported browser list is written into section 8 after rehearsal. | NFR-5 |
 
 ## 4. Design
 
@@ -83,8 +85,10 @@ Nothing has run yet; every check below is planned. Option names and call shapes 
 
 ## 9. Open items
 
-| # | Item | Who decides | Status |
-|---|---|---|---|
-| 1 | Not built. Which two phones are the reference devices? | Presenter | open |
-| 3 | The face landmarker `.task` download URL is not checked yet. The hair model URL is `storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite`. | Presenter | open |
-| 2 | Anchor points per style are drawn by hand; is a small editor worth it? Planned: no. | Presenter | open |
+| # | Item | Evidence | Check by | Who decides | Status |
+|---|---|---|---|---|---|
+| 1 | Which two phones are the reference devices? | assumed | Pick two before rehearsal | Presenter | open |
+| 2 | The face landmarker `.task` download URL is not checked. | assumed | Download once and record the size | Presenter | open |
+| 3 | The hair model URL is `storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite`. | read in docs (2026-12-04) | Download once and record the size; sets the load budget | Presenter | open |
+| 4 | The 40 ms frame budget (N1). | assumed | Measure on both reference phones | Presenter | open |
+| 5 | Anchor points per style are drawn by hand. An editor is not planned. | assumed | None, a decision | Presenter | open |

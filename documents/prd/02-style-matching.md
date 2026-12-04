@@ -70,20 +70,21 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 
 ## 8. Constraints and assumptions
 
-- Gemma 4 takes image and text and returns text only.
-- It cannot draw.
-- The Gemini API key lives in Secret Manager and is read by the API service.
+| # | Constraint or assumption | Evidence |
+|---|---|---|
+| C1 | Gemma 4 takes image and text and returns text only. It cannot draw. | read in docs (2026-12-04) |
+| C2 | The Gemini API key lives in Secret Manager and is read by the API service. | assumed |
 
 ## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
-| Analyses with at least one valid pick | n/a (new) | 95% | Count in the rehearsal log |
-| Analyses finished within 8 seconds | n/a (new) | 95% | Request timing in Cloud Run logs |
+| Analyses with at least one valid pick | n/a (new) | 95% (assumed) | Count in the rehearsal log |
+| Analyses finished within 8 seconds | n/a (new) | 95% (assumed) | Request timing in Cloud Run logs |
 
 ## 10. Scope and delivery
 
-In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Ship date: the workshop date, not yet fixed (see open questions).
+In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Dates: see the milestone table in PRD-05, section 10.
 
 ## 11. Decisions
 

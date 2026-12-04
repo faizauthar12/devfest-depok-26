@@ -102,7 +102,8 @@ Nothing has run yet; every check below is planned. SDK call shapes were read in 
 
 ## 9. Open items
 
-| # | Item | Who decides | Status |
-|---|---|---|---|
-| 1 | Not built. Does `gemma-4-*` support a native response schema? Go validation stays either way. | Presenter | open |
-| 2 | The rate limit resets on restart; accepted for a workshop. | Presenter | open |
+| # | Item | Evidence | Check by | Who decides | Status |
+|---|---|---|---|---|---|
+| 1 | `gemma-4-26b-a4b-it` and `gemma-4-31b-it` accept an image on the Gemini API. | read in docs (2026-12-04) | One real call with a key | Presenter | open |
+| 2 | `gemma-4-*` supports a native response schema. Go validation stays either way. | assumed | One real call with `ResponseSchema` set | Presenter | open |
+| 3 | The rate limit resets on restart. Accepted for a workshop. | assumed | None, a decision | Presenter | open |

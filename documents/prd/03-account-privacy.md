@@ -68,23 +68,26 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 |---|---|---|---|
 | NFR-1 | Images are never public. They load only through the API with the user's token. | Should (proposed) | Request an image URL without a token; the API answers 401. The bucket has no public access. |
 | NFR-2 | `terraform destroy` removes everything in the project. | Should (proposed) | Run `terraform destroy` on the presenter project; it finishes in one run. |
+| NFR-3 | Delete all is safe to repeat: the second call succeeds and removes nothing. Delete one answers 404 on repeat, and the UI treats that as done. The Save button is disabled while a save is in flight. | Should (proposed) | Call Delete all twice and expect two successes; double tap Save and expect one request. |
 
 ## 8. Constraints and assumptions
 
-- Firebase Auth issues the identity.
-- The Google provider needs one console click, because Terraform cannot create its OAuth client.
-- Firestore TTL deletes late, so the API also ignores expired looks.
+| # | Constraint or assumption | Evidence |
+|---|---|---|
+| C1 | Firebase Auth issues the identity. | assumed |
+| C2 | The Google provider needs one console click, because Terraform cannot create its OAuth client. | assumed |
+| C3 | Firestore TTL deletes late, so the API also ignores expired looks. | assumed |
 
 ## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
-| Cross-user reads that succeed | n/a (new) | 0 | Go test and a manual check with two accounts |
-| Objects left after Delete all | n/a (new) | 0 | Bucket listing after delete |
+| Cross-user reads that succeed | n/a (new) | 0 (assumed) | Go test and a manual check with two accounts |
+| Objects left after Delete all | n/a (new) | 0 (assumed) | Bucket listing after delete |
 
 ## 10. Scope and delivery
 
-In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Ship date: the workshop date, not yet fixed (see open questions).
+In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Dates: see the milestone table in PRD-05, section 10.
 
 ## 11. Decisions
 

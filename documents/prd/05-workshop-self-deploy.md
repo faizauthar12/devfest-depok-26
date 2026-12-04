@@ -68,20 +68,29 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 
 ## 8. Constraints and assumptions
 
-- Cloud Build takes minutes per image and quotas are per project, so 100 builds do not collide.
-- Builds start before the demo block.
-- The presenter's own build is rehearsed once on a fresh project.
+| # | Constraint or assumption | Evidence |
+|---|---|---|
+| C1 | Cloud Build quotas are per project, so 100 builds do not collide. | assumed |
+| C2 | Builds start before the demo block. | assumed |
+| C3 | The presenter rehearses once on a fresh project. | assumed |
 
 ## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
-| Attendees with a working URL by minute 60 | new | 80% | Hand count at the end |
-| Stacks destroyed within a week | new | 100% | Billing export or a follow-up message |
+| Attendees with a working URL by minute 60 | new | 80% (assumed) | Hand count at the end |
+| Stacks destroyed within a week | new | 100% (assumed) | Billing export or a follow-up message |
 
 ## 10. Scope and delivery
 
-In scope: the requirements above, built on branch `final`. Out of scope: the non-goals. Ship date is the workshop date, not yet fixed (see open questions).
+In scope: the requirements above, built on branch `final`. Out of scope: the non-goals. The presenter gives the dates; none are invented here.
+
+| Milestone | Date | Owner | Status |
+|---|---|---|---|
+| Event | TBD | Presenter | open |
+| Checklist and credit-claim guide sent to attendees | TBD | Presenter | open |
+| Code freeze on `final` | TBD | Presenter | open |
+| Rehearsal on a fresh project | TBD | Presenter | open |
 
 ## 11. Decisions
 

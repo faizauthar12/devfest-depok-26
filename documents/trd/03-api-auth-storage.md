@@ -29,6 +29,7 @@ None. New feature; nothing exists on `master`.
 | F11 | Delete one and delete all remove the look documents and both objects. | FR-6 |
 | N1 | A verification error is 401, never an allow. | FR-1 |
 | N2 | Logs use `log/slog`, hold uid and route, and never hold tokens, image bytes or the API key. | FR-3 |
+| N3 | Delete all and a repeated delete are safe to repeat. `DELETE /api/looks` succeeds with nothing to remove; a repeated `DELETE /api/looks/{id}` answers 404001. | NFR-3 |
 
 ## 4. Design
 
@@ -110,7 +111,8 @@ Nothing has run yet; every check below is planned. Firebase Admin calls were rea
 
 ## 9. Open items
 
-| # | Item | Who decides | Status |
-|---|---|---|---|
-| 1 | Not built. The API ignores expired looks; Firestore TTL deletes them later. | Presenter | open |
-| 2 | An abandoned object is removed only at 7 days by the bucket rule. | Presenter | open |
+| # | Item | Evidence | Check by | Who decides | Status |
+|---|---|---|---|---|---|
+| 1 | The API hides expired looks; Firestore TTL deletes them later. | assumed | Measure the TTL delay after apply | Presenter | open |
+| 2 | An abandoned object is removed only at 7 days by the bucket rule. | assumed | Check the lifecycle rule after apply | Presenter | open |
+| 3 | Tokens are not checked for revocation; a disabled user keeps access until the token expires. | read in docs (2026-12-04) | None, an accepted risk | Presenter | open |

@@ -70,20 +70,22 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 
 ## 8. Constraints and assumptions
 
-- The image model has no free tier; the project needs billing.
-- Whether claimed credits cover Gemini API image output is unverified.
-- Output carries a SynthID watermark.
+| # | Constraint or assumption | Evidence |
+|---|---|---|
+| C1 | The image model has no free tier; the project needs billing. | read in docs (2026-12-04) |
+| C2 | Claimed credits cover Gemini API image output. | assumed |
+| C3 | Output carries a SynthID watermark. | read in docs (2026-12-04) |
 
 ## 9. Success metrics
 
 | Metric | Today | Target | How measured |
 |---|---|---|---|
-| Render attempts after the third that succeed | n/a (new) | 0 | Go test and a manual check |
-| Failed renders that lower the counter | n/a (new) | 0 | Go test with a fake model |
+| Render attempts after the third that succeed | n/a (new) | 0 (assumed) | Go test and a manual check |
+| Failed renders that lower the counter | n/a (new) | 0 (assumed) | Go test with a fake model |
 
 ## 10. Scope and delivery
 
-In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Ship date: the workshop date, not yet fixed (see open questions).
+In scope: this PRD's requirements, built on branch `final`. Out of scope: the non-goals above. Dates: see the milestone table in PRD-05, section 10.
 
 ## 11. Decisions
 

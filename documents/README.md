@@ -11,3 +11,31 @@ One-hour hands-on demo. The browser camera shows a live hairstyle filter. Gemma 
 | [templates/](templates/README.md) | PRD and TRD templates plus the agent guide. |
 
 Sources checked 2026-12-04: Gemma 4 on the Gemini API (`gemma-4-26b-a4b-it`, `gemma-4-31b-it`; image and text in, text out), `gemini-3.1-flash-lite-image`, MediaPipe Face Landmarker and Hair Segmenter.
+
+## Product type
+
+Web app (Svelte) plus service/API (Go). Size: Small, one person, weeks. The documents are fuller than that size needs, on purpose: they are the talk material.
+
+Checks skipped, each with a reason:
+
+| Check | Why skipped |
+|---|---|
+| SEO | No public pages; every route needs sign-in except the catalog. |
+| Offline sync | The live filter works offline once loaded; every API call needs the network and nothing is queued. |
+| Session security | No cookies. Each call carries a Firebase ID token. |
+| Observability beyond logs and a budget alert | The stack lives for a day and is destroyed after. |
+| Binary size | No client binary ships. Model and WASM size is covered by PRD-01 NFR-4. |
+
+Checks applied: authorization per resource (TRD-03), data retention and privacy (PRD-03), rate limiting (TRD-02, TRD-04), accessibility (PRD-01 NFR-3), page-load budget (PRD-01 NFR-4), browser support (PRD-01 NFR-5), repeat-safe calls (PRD-03 NFR-3).
+
+## Evidence tags
+
+Every unverified claim carries one tag, in the Evidence column of constraints and open items.
+
+| Tag | Meaning |
+|---|---|
+| `assumed` | Believed, no source read, nothing run. |
+| `read in docs (date)` | A current doc was read. Nothing was run. |
+| `ran (date)` | Executed against the real service, with the date. |
+
+Open items also name a Check by step. The Check by steps are the rehearsal checklist.

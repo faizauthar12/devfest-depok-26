@@ -105,8 +105,10 @@ Nothing has run yet; every check below is planned.
 
 ## 9. Open items
 
-| # | Item | Who decides | Status |
-|---|---|---|---|
-| 1 | Not built. The Cloud Run URL format for the authorized domain is an assumption; confirm in rehearsal. | Presenter | open |
-| 2 | Local state; add a GCS backend if a stack is kept after the event. | Presenter | open |
-| 3 | Alerts beyond the budget are not planned. | Presenter | open |
+| # | Item | Evidence | Check by | Who decides | Status |
+|---|---|---|---|---|---|
+| 1 | The Cloud Run URL format used for the authorized domain. | assumed | Compare `gcloud run services describe` with the computed URL in rehearsal | Presenter | open |
+| 2 | Terraform cannot create the Google sign-in OAuth client. | assumed | Read the provider docs in Context7 before `final` | Presenter | open |
+| 3 | The total deploy time fits 15 minutes. | assumed | Stopwatch on a fresh project; write the result into section 8 | Presenter | open |
+| 4 | State is local. A GCS backend is the upgrade if a stack is kept. | assumed | None, a decision | Presenter | open |
+| 5 | Alerts beyond the budget are not planned. | assumed | None, a decision | Presenter | open |

@@ -60,7 +60,9 @@ IDs are permanent. Priority is Must, Should, Could or Won't; mark unconfirmed on
 
 <!-- What the existing system, platform or budget forces on the feature, and what you assume without proof. One bullet each. -->
 
-- 
+| # | Constraint or assumption | Evidence |
+|---|---|---|
+| C1 | | assumed |
 
 ## 9. Success metrics
 

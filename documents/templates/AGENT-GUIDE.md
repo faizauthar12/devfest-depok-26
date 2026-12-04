@@ -13,6 +13,9 @@ Read before writing or editing anything in `documents/`.
 - Verification says what ran. If nothing ran, say "Nothing has run yet".
 - An external fact you did not check (model id, price, URL format, quota) goes under Open items, not in the requirements as truth.
 - Name who decides every open item.
+- Tag every unverified claim `assumed`, `read in docs (date)` or `ran (date)`. Never write `ran` for something you read. Each open item names a Check by step.
+- Success targets nobody measured carry `(assumed)`. Do not turn a guess into a number without a method.
+- Record dates as `TBD` until the presenter gives them.
 - Every non-goal is a Won't. List it once in the goals and non-goals table, not again as a requirement row.
 - Put forced limits (platform, budget, existing system) and unproven assumptions in Constraints and assumptions, not in prose elsewhere.
 - Examples use fake data. No tokens, keys, faces or real emails.
