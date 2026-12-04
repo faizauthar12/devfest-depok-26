@@ -1,0 +1,59 @@
+# Builds and deploys the api, then the web. Run: gcloud builds submit --config cloudbuild.yaml --substitutions "$(terraform -chdir=terraform output -raw build_substitutions),_FIREBASE_API_KEY=...,_FIREBASE_APP_ID=..." .
+substitutions:
+  _REGION: asia-southeast1
+  _RETENTION_DAYS: "7"
+  _BUCKET: ""
+  _RUNTIME_SA: ""
+  _BUILD_SA: ""
+  _FIREBASE_API_KEY: ""
+  _FIREBASE_APP_ID: ""
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  substitution_option: ALLOW_LOOSE
+
+serviceAccount: projects/$PROJECT_ID/serviceAccounts/${_BUILD_SA}
+
+steps:
+  - id: build-api
+    name: gcr.io/cloud-builders/docker
+    args: [build, -t, "${_REGION}-docker.pkg.dev/$PROJECT_ID/devfest/api:$BUILD_ID", backend]
+  - id: push-api
+    name: gcr.io/cloud-builders/docker
+    args: [push, "${_REGION}-docker.pkg.dev/$PROJECT_ID/devfest/api:$BUILD_ID"]
+  - id: deploy-api
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - devfest-api
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/devfest/api:$BUILD_ID
+      - --region=${_REGION}
+      - --service-account=${_RUNTIME_SA}
+      - --allow-unauthenticated
+      - --max-instances=2
+      - --concurrency=20
+      - --cpu=1
+      - --memory=512Mi
+      - --timeout=60
+      - --set-env-vars=GOOGLE_CLOUD_PROJECT=$PROJECT_ID,BUCKET_NAME=${_BUCKET},RETENTION_DAYS=${_RETENTION_DAYS}
+  - id: build-web
+    name: gcr.io/cloud-builders/docker
+    args: [build, -t, "${_REGION}-docker.pkg.dev/$PROJECT_ID/devfest/web:$BUILD_ID", frontend]
+  - id: push-web
+    name: gcr.io/cloud-builders/docker
+    args: [push, "${_REGION}-docker.pkg.dev/$PROJECT_ID/devfest/web:$BUILD_ID"]
+  - id: deploy-web
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        API_URL=$$(gcloud run services describe devfest-api --region=${_REGION} --format='value(status.url)')
+        gcloud run deploy devfest-web \
+          --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/devfest/web:$BUILD_ID \
+          --region=${_REGION} --allow-unauthenticated --max-instances=2 --cpu=1 --memory=512Mi --port=8080 \
+          --set-env-vars="^|^API_URL=$$API_URL|API_HOST=$${API_URL#https://}|FIREBASE_API_KEY=${_FIREBASE_API_KEY}|FIREBASE_AUTH_DOMAIN=$PROJECT_ID.firebaseapp.com|FIREBASE_PROJECT_ID=$PROJECT_ID|FIREBASE_APP_ID=${_FIREBASE_APP_ID}"
+        gcloud run services describe devfest-web --region=${_REGION} --format='value(status.url)'
