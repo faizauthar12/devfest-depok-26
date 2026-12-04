@@ -100,5 +100,5 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|
-| Q1 | Does the Devfest credit on `01F4D2-058B4D-3F4EB2` cover Vertex AI image output? A billing report after the first renders shows it. | Organizer | open |
+| Q1 | Does the Devfest credit cover Vertex AI image output? The presenter assumes it does not matter: the workshop shows how a product is built end to end. | Presenter | closed |
 | Q2 | Who pays for renders: each attendee's own credit, the presenter stack only, or no render at all? | Presenter | open |
