@@ -1,6 +1,6 @@
 # System overview
 
-Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
+Status: built on `final`, deployed to `faiz-devfest-depok-26` · Last verified: 2026-12-04
 
 ```mermaid
 flowchart LR
@@ -21,3 +21,15 @@ flowchart LR
 - The catalog lives once, in `backend/internal/catalog/catalog.json`. `GET /api/catalog` serves it. SVG art lives in `frontend/static/styles/`.
 - Each attendee runs one stack in their own project. No shared user cap, no global counter.
 - Terraform state is local. See TRD-05 open items.
+- All model calls go through Vertex AI under the runtime service account. There is no API key and no secret.
+- Check a deploy by reading page bodies and file sizes, never only status codes. Two bugs passed a 200 check (TRD-05 items 18, 19).
+
+## What is deployed
+
+| Item | Value |
+|---|---|
+| Project | `faiz-devfest-depok-26`, region `asia-southeast1` |
+| Web | `https://devfest-web-z7yv22e7xq-as.a.run.app` |
+| API | reached only through the web `/api/` proxy |
+| Smoke test | `scripts/smoke.py`, 11 steps, passes (TRD-05 item 20) |
+| Not run in a browser | camera, tracking, overlay, sign-in popup, phones |

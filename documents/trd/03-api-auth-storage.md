@@ -1,7 +1,7 @@
 # TRD-03: API, auth and storage
 
-Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
-Code: `backend/cmd/`, `internal/api/`, `internal/services/`, `internal/repositories/`, `internal/models/`, `internal/apperr/`, `frontend/src/lib/firebase.ts` (planned)
+Status: built on `final`, deployed to `faiz-devfest-depok-26` · Last verified: 2026-12-04
+Code: `backend/cmd/`, `internal/api/`, `internal/services/`, `internal/repositories/`, `internal/models/`, `internal/apperr/`, `internal/utils/firebase_util.go`, `frontend/src/lib/auth.svelte.ts`, `frontend/src/lib/api.ts`
 Source: PRD `../prd/03-account-privacy.md`
 
 ## 1. Purpose and scope
@@ -10,7 +10,7 @@ The Go API shape: layers, routes, token guard, Firestore and GCS layout, delete.
 
 ## 2. How it works today
 
-None. New feature; nothing exists on `master`.
+Built. `registeredRoutes` in `internal/api/api.go` lists ten routes with an auth class. `guard` verifies the bearer token and puts the uid in the request context. Services never read a uid from a body or path.
 
 ## 3. Requirements
 
@@ -24,7 +24,7 @@ None. New feature; nothing exists on `master`.
 | F6 | Images reach the browser only through `GET /api/looks/{id}/image/{kind}` after the owner check. No signed URLs. | NFR-1 |
 | F7 | Body caps and JPEG magic-byte checks apply at the handler. | FR-3 |
 | F8 | Every route sits in `registeredRoutes` with an explicit `routeAuth`. A routing test asserts the table. | FR-1 |
-| F9 | The runtime service account holds `datastore.user`, object admin on the one bucket and `secretmanager.secretAccessor` on the one secret. | NFR-1 |
+| F9 | The runtime service account holds `datastore.user` and object admin on the one bucket. There is no secret. | NFR-1 |
 | F10 | Looks carry `expiresAt`. A Firestore TTL policy and a bucket lifecycle rule delete them. The API treats an expired look as not found. | FR-5 |
 | F11 | Delete one and delete all remove the look documents and both objects. | FR-6 |
 | N1 | A verification error is 401, never an allow. | FR-1 |
@@ -103,11 +103,13 @@ Default deny and fail closed. The uid scope is a trust boundary: no repository m
 
 ## 8. Verification
 
-Nothing has run yet; every check below is planned. Firebase Admin calls were read in its docs through Context7 on 2026-12-04; no code was executed.
+Ran 2026-12-04: `go vet` and `go test -race` pass. The route test asserts all ten routes and that only `/healthz` and `/api/catalog` are public. Every user route answers 401 for a missing, bad or wrong-scheme token. 
 
-- `go vet ./...` and `go test ./...`.
-- `api_routing_test.go` asserts `registeredRoutes`; `auth_guard_test.go` rejects a missing, bad or expired token.
-- A look id from another uid returns 404001. Repository tests run on the Firestore emulator and skip without `FIRESTORE_EMULATOR_HOST`.
+Repository tests ran on the real Firestore emulator at 97.6% coverage, including eight parallel render takes capped at three.
+
+Ran on the deployed stack with a real Firebase ID token: consent gate 403 then 200, save 201, list, image fetch, delete all 204, list empty. A look id from another uid returns 404001 in the service tests.
+
+Not run: a real Google sign-in popup in a browser.
 
 ## 9. Open items
 
@@ -117,3 +119,5 @@ Nothing has run yet; every check below is planned. Firebase Admin calls were rea
 | 2 | An abandoned object is removed only at 7 days by the bucket rule. | assumed | Check the lifecycle rule after apply | Presenter | open |
 | 3 | Tokens are not checked for revocation; a disabled user keeps access until the token expires. | read in docs (2026-12-04) | None, an accepted risk | Presenter | open |
 | 4 | Firestore and the bucket live in the project that runs the service. TTL deletes and the bucket need billing, now linked. | read online (2026-12-04) | None, a decision | Presenter | closed |
+| 13 | Token verification from Cloud Run works with no credentials: a real ID token was accepted and a junk token got 401. Closes item 12 of TRD-05. | ran (2026-12-04), 11 calls | None | Presenter | closed |
+| 14 | Repository statement coverage is 97.6%, below the 100% rule in `AGENTS.md`. The two missing lines are Firestore failures inside a transaction and a per-document delete, which need a faulty server to trigger. | ran (2026-12-04) | Decide: accept, or add a fault proxy | Presenter | open |

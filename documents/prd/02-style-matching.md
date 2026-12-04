@@ -1,6 +1,6 @@
 # PRD-02: Style matching
 
-Status: draft · Last updated: 2026-12-04
+Status: in build · Last updated: 2026-12-04
 Owner: Muhammad Alfaiz Khisma Authar (presenter)
 Source: workshop planning session, 2026-12-04
 Related: TRD `../trd/02-gemma-analysis.md`
@@ -100,3 +100,4 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 |---|---|---|---|
 | Q1 | Which reads hair type better, `gemma-4-26b-a4b-it` or `gemma-4-31b-it`? Compare on five faces. | Presenter | open |
 | Q2 | At the event hour, does Gemma 4 stay available? The fallback `gemini-3.5-flash-lite` answers when it does not. | Presenter | open |
+| Q4 | Built. One deployed analyze call returned a valid answer on a cartoon image. Quality on real faces is not judged. | Presenter | open |

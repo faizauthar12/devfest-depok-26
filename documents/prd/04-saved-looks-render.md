@@ -1,6 +1,6 @@
 # PRD-04: Saved looks and realistic render
 
-Status: draft · Last updated: 2026-12-04
+Status: in build · Last updated: 2026-12-04
 Owner: Muhammad Alfaiz Khisma Authar (presenter)
 Source: workshop planning session, 2026-12-04
 Related: TRD `../trd/04-render-and-saved-looks.md`
@@ -102,3 +102,4 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 |---|---|---|---|
 | Q1 | Does the Devfest credit cover Vertex AI image output? The presenter assumes it does not matter: the workshop shows how a product is built end to end. | Presenter | closed |
 | Q2 | Who pays for renders: each attendee's own credit, the presenter stack only, or no render at all? | Presenter | open |
+| Q4 | Built. A deployed render returned a 33 KB JPEG and the third render left 0 of 3. A render of a real face is not judged. | Presenter | open |

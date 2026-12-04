@@ -1,7 +1,7 @@
 # TRD-04: Render and saved looks
 
-Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
-Code: `internal/api/api_looks.go`, `internal/services/look_service.go`, `internal/services/render_service.go`, `internal/repositories/look_repository.go`, `frontend/src/routes/looks/` (planned)
+Status: built on `final`, deployed to `faiz-devfest-depok-26` · Last verified: 2026-12-04
+Code: `internal/api/api_looks.go`, `internal/services/look_service.go`, `internal/services/render_service.go`, `internal/repositories/`, `frontend/src/routes/looks/`
 Source: PRD `../prd/04-saved-looks-render.md`
 
 ## 1. Purpose and scope
@@ -10,7 +10,7 @@ Save a look, render a realistic image, count renders, delete. Out of scope: rout
 
 ## 2. How it works today
 
-None. New feature; nothing exists on `master`.
+Built. `lookService` owns consent, save, list, image fetch and delete. `renderService` takes the counter in a Firestore transaction, calls the image model, recompresses to JPEG under 400 KB, stores it and marks the look. A failed render gives the count back.
 
 ## 3. Requirements
 
@@ -90,13 +90,11 @@ A render is the user's own frame sent to the Gemini API on a tap. Objects are pr
 
 ## 8. Verification
 
-Render calls ran 2026-12-04. The Gemini Developer API failed with 429 on a free-tier key and 402 on a billed key. Vertex AI returned images on the billed project.
+Ran 2026-12-04: service tests pass at 100% coverage with race detection. They cover the fourth render (429002), a failed render restoring the count, two parallel clicks at count 2 allowing one, one render per look, another user's look returning 404 without spending a render, and a non-JPEG frame.
 
-No image came back. Everything else below is planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; go-genai's own examples still name `gemini-2.5-flash-image`, which Google lists as retiring on 2027-03-15.
+Ran live: the Go code called the Vertex image model and recompressed a 67 KB PNG to a 53 KB JPEG. On the deployed API a render returned 200 with `rendersLeft` 2 and a 33 KB JPEG, and the look listed `hasRender: true`.
 
-- `go test ./...` with a fake store and fake model: three renders pass, the fourth is 429002, a failed call restores the count, two goroutines at count 2 allow one.
-- One real render on the Gemini API before `final` is tagged.
-- Credit coverage of Gemini API image output is unverified.
+Not run: a render of a real face. Credit coverage of Vertex image output is unconfirmed, and the presenter does not track it.
 
 ## 9. Open items
 
@@ -106,3 +104,5 @@ No image came back. Everything else below is planned. SDK call shapes were read 
 | 2 | The Gemini Developer API path still returns 402 on the billed key because it needs its own Prepay balance. The Vertex path avoids it. A region `us-central1` call returned 404 for `gemini-3.1-flash-lite-image`, so use `global`. | ran (2026-12-04), 4 calls | None, a decision: use Vertex | Presenter | closed |
 | 4 | Vertex output size varies: 43 KB JPEG against 867 KB PNG. The API recompresses to JPEG, capped at 400 KB, before it stores `render.jpg`. | ran (2026-12-04), 2 images | None, a decision | Presenter | closed |
 | 3 | One render per look. A second needs a product decision. | assumed | None, a decision | Presenter | open |
+| 7 | The render counter is per user and counts attempts that reached the model. A failure before the model call does not spend one. | ran (2026-12-04), tests | None | Presenter | closed |
+| 8 | Image models are `gemini-nano-banana-2.1` by default (`IMAGE_MODEL`). The `gemini-3.1-flash-lite-image` model was 5.7 s against 13 s; the default favors quality. | ran (2026-12-04), 2 calls | Compare on a real face at rehearsal | Presenter | open |

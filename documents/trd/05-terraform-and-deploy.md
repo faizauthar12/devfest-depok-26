@@ -1,6 +1,6 @@
 # TRD-05: Terraform and deploy
 
-Status: built on `final` · Last verified: 2026-12-04 (validated, not applied)
+Status: built on `final`, deployed to `faiz-devfest-depok-26` · Last verified: 2026-12-04
 Code: `terraform/*.tf`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf.template`, `cloudbuild.yaml` 
 Source: PRD `../prd/05-workshop-self-deploy.md`
 
@@ -10,7 +10,7 @@ How an empty GCP project becomes a running stack. Terraform is split one file pe
 
 ## 2. How it works today
 
-None. New feature; nothing exists on `master`.
+Built and applied on `faiz-devfest-depok-26`: 22 resources created, none destroyed. Two Cloud Run services run: `devfest-api` and `devfest-web`. Both deployed through `cloudbuild.yaml`.
 
 ## 3. Requirements
 
@@ -104,19 +104,19 @@ Do not `apply` or `push` unless asked.
 
 ## 8. Verification
 
-Ran on 2026-12-04: `terraform validate` passes; both Docker images build; the web image serves `/config.json`, the SPA fallback, gzip on `.wasm` and the `/api/` proxy against a stub upstream. Not run: `terraform apply`, `cloudbuild.yaml`, Cloud Run, a real sign-in.
+Ran 2026-12-04: `terraform validate`, `plan` (21 to create), `apply` (22 added, 0 destroyed) and four Cloud Build runs. After the fixes below the live web service serves the app at `/`, both model files, the gzipped WASM and `/config.json`, and `/api/` reaches the API.
 
-- `terraform fmt -check -recursive`, `terraform validate` and `terraform plan` on the presenter project.
-- Rehearse on a fresh project and record apply, build and click times here. Not done yet.
-- The presenter stack is a normal run of this same code.
+Ran on the live stack: the 11 step API check in `scripts/smoke.py` passes, with a real Firebase ID token.
+
+Not run: `terraform destroy`, a fresh project from zero, the 15 minute deploy budget, a real sign-in in a browser, a phone.
 
 ## 9. Open items
 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
-| 1 | The deterministic URL `https://SERVICE_NAME-PROJECT_NUMBER.REGION.run.app` is documented. It exists only when the DNS label is 63 characters or fewer. | read in docs (2026-12-04) | Compare with `gcloud run services describe` on a fresh project | Presenter | open |
+| 1 | Cloud Run printed `https://devfest-web-z7yv22e7xq-as.a.run.app`, not the documented `SERVICE-PROJECT_NUMBER.REGION.run.app` form. Read `status.url` and never build the URL by hand. | ran (2026-12-04) | None, the build reads `status.url` | Presenter | closed |
 | 2 | Terraform can enable Google sign-in with `google_identity_platform_default_supported_idp_config`, but it needs a hand-made OAuth client id and secret (the secret would enter state) and the Blaze plan. The Firebase console click needs neither. | read in docs (2026-12-04) | None, a decision: keep the console click | Presenter | open |
-| 3 | nginx gzips `application/wasm`, so first load stays near 8.8 MB (TRD-01 N3). | assumed | `curl -I -H 'Accept-Encoding: gzip'` on the web URL | Presenter | open |
+| 3 | nginx gzips `application/wasm`: the live response carries `content-encoding: gzip`. First load stays near 8.8 MB (TRD-01 N3). | ran (2026-12-04), HEAD request | None | Presenter | closed |
 | 4 | The total deploy time fits 15 minutes. | assumed | Stopwatch on a fresh project; write the result into section 8 | Presenter | open |
 | 5 | State is local. A GCS backend is the upgrade if a stack is kept. | assumed | None, a decision | Presenter | open |
 | 6 | Alerts beyond the budget are not planned. | assumed | None, a decision | Presenter | open |
@@ -127,6 +127,11 @@ Ran on 2026-12-04: `terraform validate` passes; both Docker images build; the we
 | 13 | The APIs in F2 are what Terraform enables with `disable_on_destroy = false`. `terraform plan` on `faiz-devfest-depok-26` shows them and 13 other resources to create, none to destroy. | ran (2026-12-04), plan | Re-run after `terraform apply` | Presenter | closed |
 | 14 | A budget `Firebase Project faiz-devfest-depok-26` already exists on the account at 100,000 IDR a month, counting credits. Terraform's budget would add a second one. | ran (2026-12-04), Budgets API | Decide: reuse it, or create a smaller one for the render cost | Presenter | open |
 | 15 | Closed: the Developer API wants a Prepay balance (402 on `generateContent`), so the app uses Vertex only. | ran (2026-12-04), 4 calls | None | Presenter | closed |
-| 16 | `aiplatform.googleapis.com` is enabled and Vertex calls with the project owner's token worked. The Cloud Run runtime service account needs `roles/aiplatform.user`. Accepted as untested until the first deploy. | ran (2026-12-04), enable and 17 calls | Fix on first deploy if the call returns 403 | Presenter | open |
+| 16 | `aiplatform.googleapis.com` is enabled and Vertex calls with the project owner's token worked. The Cloud Run runtime service account needs `roles/aiplatform.user`. A deployed render and analyze call both returned 200 under that account. | ran (2026-12-04), 17 calls and a deployed run | None | Presenter | closed |
 | 11 | Firebase Authentication on Spark has no daily active user limit unless the project is upgraded to Identity Platform (then 3,000 per day). 100 attendees fit either way. Sign-in creation is limited to 100 accounts per hour per IP, and venue wifi may share one IP. | read in docs (2026-12-04) | Watch for `auth/too-many-requests` at rehearsal | Presenter | open |
-| 12 | The backend verifies tokens against `FIREBASE_PROJECT_ID` with no credentials. Public certificates need none, but this was not run. | assumed | Call `VerifyIDToken` from Cloud Run with a real token | Presenter | open |
+| 12 | The backend verifies tokens against `FIREBASE_PROJECT_ID` with no credentials. A real token was accepted from Cloud Run. | ran (2026-12-04), 11 calls | None | Presenter | closed |
+| 17 | The first web deploy failed: the build account had no `actAs` on the default compute account. `deploy-web` now passes `--service-account` with the runtime account, as `deploy-api` does. | ran (2026-12-04) | None | Presenter | closed |
+| 18 | The nginx image shows its own welcome page at `/` unless `index.html` is deleted and `index 200.html` is set. A status check passed while the wrong page served, so checks must read the body. | ran (2026-12-04) | Check the page title after every web build | Presenter | closed |
+| 19 | Model files fetched with `ADD <url>` had mode 600 and returned 403 from nginx. `chmod -R a+rX` fixes it, and `ADD --chmod` fails on Cloud Build because it needs BuildKit. | ran (2026-12-04) | Check both model files after every web build | Presenter | closed |
+| 20 | `signJwt` needs `iam.serviceAccountTokenCreator`, which the project owner lacks by default. `scripts/smoke.py` needs it granted on `firebase-adminsdk-fbsvc` for the run, then removed. | ran (2026-12-04) | None | Presenter | closed |
+| 21 | The web host was added to Firebase authorized domains by API call. Each attendee project needs the same step after its first deploy. | ran (2026-12-04) | Add to the checklist | Presenter | closed |

@@ -1,7 +1,7 @@
 # TRD-01: Camera and overlay
 
-Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
-Code: `frontend/src/lib/camera.ts`, `overlay.ts`, `measure.ts`, `frontend/static/styles/`, `frontend/static/models/` (planned)
+Status: built on `final`, deployed to `faiz-devfest-depok-26` · Last verified: 2026-12-04 (camera and overlay not yet run in a browser)
+Code: `frontend/src/lib/camera.ts`, `overlay.ts`, `measure.ts`, `vision.ts`, `frontend/static/styles/`, `frontend/static/mediapipe/` (built at image build, git-ignored)
 Source: PRD `../prd/01-tryon-filter.md`
 
 ## 1. Purpose and scope
@@ -10,7 +10,7 @@ Everything the browser does with the video: capture, landmarks, hair mask, overl
 
 ## 2. How it works today
 
-None. New feature; nothing exists on `master`.
+Built. `camera.ts` opens the front camera and returns typed errors. `vision.ts` loads the Face Landmarker and the Hair Segmenter. `overlay.ts` draws each frame. `measure.ts` returns ratios and head pose. The page is `frontend/src/routes/+page.svelte`.
 
 ## 3. Requirements
 
@@ -55,11 +55,11 @@ Key decisions:
 
 | Function | In | Out |
 |---|---|---|
-| `startCamera()` | none | `MediaStream` or a typed error: `denied`, `no-camera`, `insecure` |
-| `track(video)` | frame | landmarks or `null` |
-| `draw(ctx, landmarks, mask, style)` | per frame | canvas pixels |
-| `measure(landmarks, mask)` | one frame | `{ faceRatio, jawRatio, foreheadRatio }` |
-| `snapshot()` | canvas | 768 px JPEG blob |
+| `startCamera(video)` | video element | `MediaStream` or `CameraFailure` with kind `denied`, `no-camera`, `insecure` or `failed` |
+| `track(vision, video, ts)` | frame | landmarks or `null` |
+| `drawFrame(ctx, video, landmarks, mask, style, hideHair)` | per frame | canvas pixels |
+| `measure(landmarks, hairTopY)` | one frame | `{ faceRatio, jawRatio, foreheadRatio }` |
+| `snapshot(source, raw)` | canvas or video | 768 px JPEG blob |
 
 ## 6. Failure modes and limits
 
@@ -77,11 +77,11 @@ Frames, landmarks and masks never leave the browser. `snapshot()` runs only on a
 
 ## 8. Verification
 
-Nothing has run yet; every check below is planned. Option names and call shapes were read in the MediaPipe docs through Context7 on 2026-12-04; no code was executed.
+Ran 2026-12-04: `bun run check`, eslint and prettier are clean; 5 unit tests on `measure()` and `headTransform()` pass. The static build works and the web image serves both model files with the right sizes (3,758,596 and 781,618 bytes).
 
-- `bun run test:unit`: `measure()` on a fixed landmark fixture returns known ratios.
-- `bun run check` has no errors.
-- Manual: PRD-01 journeys on one iPhone and one Android.
+Not run: a real camera, face tracking, overlay alignment, hair hiding, the 40 ms frame budget, any phone. The twelve style SVGs are flat placeholders drawn by hand and are not judged.
+
+- Live site first answered 403 on both model files, so the camera page could not start. Cause and fix are in open item 7.
 
 ## 9. Open items
 
@@ -93,3 +93,5 @@ Nothing has run yet; every check below is planned. Option names and call shapes 
 | 4 | The `@mediapipe/tasks-vision` 1.3.0 WASM files are 14,936,533 bytes each, 4,261,254 gzipped. The loader fetches one of the two; which one is not checked. | ran (2026-12-04), file sizes only | Load the page and read the network panel | Presenter | open |
 | 5 | The 40 ms frame budget (N1). | assumed | Measure on both reference phones | Presenter | open |
 | 6 | Anchor points per style are drawn by hand. An editor is not planned. | assumed | None, a decision | Presenter | open |
+| 7 | `ADD <url>` in the web Dockerfile wrote the two model files with mode 600, so the nginx worker user got 403 and the camera never started. Fixed by `chmod -R a+rX` after the copy. The same build must not use `ADD --chmod`, because Cloud Build has no BuildKit. | ran (2026-12-04), 2 deploys | Re-run `curl -I` on both files after every web build | Presenter | closed |
+| 8 | The page says "Face not found" when no face is in frame, as PRD-01 FR-5 requires. The overlay hides in that case. Behavior with two faces is the largest face only if MediaPipe orders them so; not checked. | read in code | Try two faces at rehearsal | Presenter | open |

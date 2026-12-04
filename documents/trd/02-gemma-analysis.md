@@ -1,7 +1,7 @@
 # TRD-02: Gemma analysis
 
-Status: proposed · Last verified: 2026-12-04 (design only, no code yet)
-Code: `internal/api/api_analyze.go`, `internal/services/analyze_service.go`, `internal/utils/gemini_util.go`, `internal/catalog/` (planned)
+Status: built on `final`, deployed to `faiz-devfest-depok-26` · Last verified: 2026-12-04
+Code: `internal/api/api.go` (`postAnalyze`), `internal/services/analyze_service.go`, `internal/services/limiter.go`, `internal/utils/genai_util.go`, `internal/catalog/`
 Source: PRD `../prd/02-style-matching.md`
 
 ## 1. Purpose and scope
@@ -10,7 +10,7 @@ One endpoint turns a photo and measurements into a validated result. Out of scop
 
 ## 2. How it works today
 
-None. New feature; nothing exists on `master`.
+Built. `postAnalyze` reads the JPEG and the measurements, `analyzeService` validates, rate limits and calls the model, then drops unknown style ids. The model call is `utils.Model.Text`. The catalog is embedded from `internal/catalog/catalog.json`.
 
 ## 3. Requirements
 
@@ -94,11 +94,9 @@ The prompt never asks for gender, age or ethnicity. The image is sent to the Gem
 
 ## 8. Verification
 
-Ran 2026-12-04 against the real API with one key and one synthetic 512 px JPEG: 16 Gemma calls, 1 fallback call. No Go code exists yet; the Go checks below are planned. SDK call shapes were read in go-genai docs through Context7 on 2026-12-04; no code was executed.
+Ran 2026-12-04: `go test ./internal/services -race` passes at 100% statement coverage. Tests cover unknown and duplicate ids, the cap of three picks, a women's style dropped under the Men filter, bad enums, fenced JSON, one retry then the fallback, the per-user limit and a cancelled context.
 
-- `go test ./...` with a fake Gemini client: unknown ids dropped, bad enums rejected, picks capped at 3, retry happens once.
-- Route table test (TRD-03) lists `/api/analyze` as `authUser`.
-- One real call with the real key before `final` is tagged. Model id and JSON behavior are not yet exercised.
+Ran against live Vertex: Gemma with the shape written in the prompt (no schema) returned all five fields in 8 of 8 calls. On the deployed API one analyze call returned 200 with a valid shape. The test image was a cartoon, so quality on real faces is not judged.
 
 ## 9. Open items
 
@@ -111,3 +109,4 @@ Ran 2026-12-04 against the real API with one key and one synthetic 512 px JPEG: 
 | 5 | The rate limit resets on restart. Accepted for a workshop. | assumed | None, a decision | Presenter | open |
 | 5 | Gemma 4 on Vertex (`gemma-4-26b-a4b-it-maas`, location `global` only) returned 200 in 11 of 11 calls in 1.2 to 4.7 s, with no 503. It ignored `responseSchema` and `responseJsonSchema` and replied with `face` and `hair` keys instead of the five fields. Gemini Flash-Lite on Vertex followed the schema. | ran (2026-12-04), 11 calls | Prompt Gemma with the exact JSON shape in text, or keep Gemma on the AI Studio path | Presenter | open |
 | 6 | Vertex bills to the project's Cloud Billing account and the event credit, with no Prepay wallet. `gemini-3.5-flash-lite` on Vertex with a schema returned valid JSON in 1.9 s. | ran (2026-12-04), 1 call | Check the billing report after the event | Presenter | open |
+| 7 | Gemma is the default and Flash-Lite the fallback, both on Vertex with no response schema. The shape is written in the prompt and checked in code. | ran (2026-12-04), 8 calls | None | Presenter | closed |

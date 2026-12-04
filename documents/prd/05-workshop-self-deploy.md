@@ -1,6 +1,6 @@
 # PRD-05: Workshop and self-deploy
 
-Status: draft · Last updated: 2026-12-04
+Status: in build · Last updated: 2026-12-04
 Owner: Muhammad Alfaiz Khisma Authar (presenter)
 Source: workshop planning session, 2026-12-04
 Related: TRD `../trd/05-terraform-and-deploy.md`
@@ -107,7 +107,9 @@ In scope: the requirements above, built on branch `final`. Out of scope: the non
 |---|---|---|---|
 | Q1 | What is the real deploy time on a fresh project? Fill in after rehearsal. | Presenter | open |
 | Q2 | Does an organization policy block public Cloud Run in some attendee projects? | Presenter | open |
-| Q3 | What is the event date? It sets the ship date in section 9. | Organizer | open |
+| Q3 | The event date is 2026-12-05. | Organizer | closed |
+| Q5 | The event is 2026-12-05, the day after this PRD was written. The stack is built and deployed once, but no attendee has used it. | Presenter | open |
+| Q6 | Deployed once from this code: `terraform apply` added 22 resources, and four builds ran, two of them failed and were fixed. The 15 minute budget and a fresh-project run are not measured. | Presenter | open |
 
 ## Run of show
 
@@ -117,4 +119,3 @@ In scope: the requirements above, built on branch `final`. Out of scope: the non
 | 10-30 | Architecture: PRD and TRD diagrams; `master` versus `final`. |
 | 30-45 | Live demo on the presenter stack: filter, match, save, render. |
 | 45-60 | Deploy, then `terraform destroy`. |
-| Q5 | The event is the day after this PRD was written and nothing is built. Which parts ship by then? | Presenter | open |

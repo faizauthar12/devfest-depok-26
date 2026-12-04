@@ -24,6 +24,11 @@ Hairstyle try-on workshop. Svelte frontend, Go backend, Terraform, all on GCP. D
 
 - Package manager is bun. Follow `frontend/AGENTS.md`: use the Svelte MCP and run `svelte-autofixer` on every component. Run `bun run check` and `bun run test:unit`.
 
+## Deploy checks
+
+- Check the page title at `/`, both `mediapipe/*` model files, and `/api/catalog` after every web build. Run `scripts/smoke.py` after every API build. Read the body and the size, not only the status.
+- The web image is built on Cloud Build with no BuildKit. Do not use `ADD --chmod`; run `chmod -R a+rX` after the copy.
+
 ## Terraform rules
 
 - One file per GCP service; no `main.tf`, no modules. Names use `_`; values humans see use `-`. The resource type is not repeated in the name.

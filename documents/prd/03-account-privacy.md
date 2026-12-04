@@ -1,6 +1,6 @@
 # PRD-03: Account and privacy
 
-Status: draft · Last updated: 2026-12-04
+Status: in build · Last updated: 2026-12-04
 Owner: Muhammad Alfaiz Khisma Authar (presenter)
 Source: workshop planning session, 2026-12-04
 Related: TRD `../trd/03-api-auth-storage.md`
@@ -102,3 +102,4 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|
 | Q1 | Does the consent text need an Indonesian version? | Presenter | open |
+| Q5 | Built. Consent gate, token guard, delete one and delete all pass on the deployed API with a real token. A real Google sign-in in a browser has not run. The web host is in Firebase authorized domains. | Presenter | open |

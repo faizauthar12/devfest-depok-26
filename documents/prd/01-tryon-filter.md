@@ -1,6 +1,6 @@
 # PRD-01: Try-on filter
 
-Status: draft · Last updated: 2026-12-04
+Status: in build · Last updated: 2026-12-04
 Owner: Muhammad Alfaiz Khisma Authar (presenter)
 Source: workshop planning session, 2026-12-04
 Related: TRD `../trd/01-camera-and-overlay.md`
@@ -106,3 +106,4 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 | Q2 | Which two phones are the reference devices? | Presenter | open |
 | Q4 | Load size is measured (about 8.8 MB, see C4). Time to first overlay on venue wifi and the supported browser list are not set. | Presenter | open |
 | Q3 | UI direction is not set: app name, logo, palette, typeface and the three dials (energy, rhythm, motion). Until `frontend/DESIGN.md` exists, any screen is a draft without direction. | Presenter | open |
+| Q5 | Built, deployed, but never run with a real camera. The first live check found both model files answering 403, so the camera could not start. Fixed and redeployed. Overlay alignment and hair hiding are untested. | Presenter | open |
