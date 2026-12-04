@@ -31,16 +31,22 @@ curl -s "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-26b-a4b
 
 A reply with `candidates` means the key works. Gemma answers images, but it often returns 503 "high demand". The app retries once, then falls back to `gemini-3.5-flash-lite`.
 
-### 2. Firebase project (Google sign-in)
+### 2. Firebase project (Google sign-in, no cost)
 
-Use a non-production project. Everything here is the Firebase console.
+Use a separate non-production project on the free Spark plan. It holds Authentication only. Do not link billing to it, and do not create Firestore or Storage in it. Cloud Run needs billing, so the app itself runs in your other GCP project.
 
-1. Open [console.firebase.google.com](https://console.firebase.google.com), choose Add project, and pick the same GCP project. Skip Analytics.
-2. Build, Authentication, click Get started (Identity Toolkit answers CONFIGURATION_NOT_FOUND until you do), then Sign-in method. Enable Google, set a support email, Save.
+1. Open [console.firebase.google.com](https://console.firebase.google.com), choose Add project, and create a new project. Skip Analytics.
+2. Build, Authentication, click Get started (until you do, Identity Toolkit answers CONFIGURATION_NOT_FOUND), then Sign-in method. Enable Google, set a support email, Save.
 3. Project settings, General, Your apps, add a web app. Copy the config values. They are public and go into the build.
 4. After the first deploy: Authentication, Settings, Authorized domains, add the host of your web URL. Without it, sign-in fails with `auth/unauthorized-domain`.
 
-The free Spark plan is enough for Google sign-in. Open the app in Chrome or Safari, because in-app browsers such as Instagram often block the sign-in popup.
+Spark limits for this setup:
+
+- Cloud Storage for Firebase is not available.
+- Firestore TTL deletes need billing.
+- At most 100 accounts per hour can be created from one IP, and venue wifi may share one IP.
+
+Open the app in Chrome or Safari, because in-app browsers such as Instagram often block the sign-in popup.
 
 ## Deploy
 
