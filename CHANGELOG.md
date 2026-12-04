@@ -2,6 +2,14 @@
 
 Newest first. Format follows Keep a Changelog; see `AGENTS.md`.
 
+## 2026-12-05 00:20 (GMT+7)
+
+### Changed
+
+- Frontend: the hair overlay sits higher and wider, and stops at the brow line. It is still a flat shape, not a photo.
+- Frontend: Render realistic now shows the result on the page.
+- Backend: the default image model is `gemini-3.1-flash-lite-image`, 3 to 5 s per render.
+
 ## 2026-12-04 23:50 (GMT+7)
 
 ### Fixed
