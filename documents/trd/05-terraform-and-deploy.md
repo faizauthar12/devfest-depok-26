@@ -79,6 +79,24 @@ terraform destroy -var project_id=<id>
 
 Outputs: `web_url`, `api_url`, `firebase_console_url`, `build_substitutions`. Check with `terraform fmt -check -recursive && terraform validate`.
 
+### Accounts and keys
+
+Gemini API key, in AI Studio:
+
+1. Sign in at `aistudio.google.com` with a personal Google account and accept the terms.
+2. Import the GCP project (Dashboard, Projects, Import projects), then open API keys and choose Create API key under that project.
+3. Keys made in AI Studio are restricted to the Gemini API by default. An unrestricted key is rejected.
+4. Gemma 4 and the Gemini Flash-Lite models are free tier and need no billing. The image models need billing on the project.
+5. `secrets.sh` stores the key in Secret Manager. Never put it in the frontend or in Git.
+
+Firebase, in the console (non-production app, console only, no Terraform):
+
+1. Open `console.firebase.google.com`, choose Add project, then pick the existing GCP project. Skip Analytics.
+2. Build, Authentication, Get started, Sign-in method, enable Google, set a support email, Save.
+3. Authentication, Settings, Authorized domains: add the `web_url` host after the first deploy.
+4. Project settings, General, Your apps, add a web app. Copy the config (public values) into the build substitutions.
+5. The Spark plan covers Google sign-in. Terraform-managed sign-in needs Identity Platform and the Blaze plan.
+
 ## 6. Failure modes and limits
 
 | Case | Behavior |
@@ -113,3 +131,4 @@ Nothing has run yet; every check below is planned.
 | 4 | The total deploy time fits 15 minutes. | assumed | Stopwatch on a fresh project; write the result into section 8 | Presenter | open |
 | 5 | State is local. A GCS backend is the upgrade if a stack is kept. | assumed | None, a decision | Presenter | open |
 | 6 | Alerts beyond the budget are not planned. | assumed | None, a decision | Presenter | open |
+| 7 | `gcloud services api-keys create --api-target=service=generativelanguage.googleapis.com` makes a restricted standard key. Google says restricted standard keys keep working, and new AI Studio keys are authorization keys bound to a service account. | read in docs (2026-12-04) | Create the key with `secrets.sh` and make one real call | Presenter | open |

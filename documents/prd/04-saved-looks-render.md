@@ -72,9 +72,10 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 
 | # | Constraint or assumption | Evidence |
 |---|---|---|
-| C1 | The image models have no free tier. The project needs a billing account, and new accounts prepay at least $5. | read in docs (2026-12-04) |
+| C1 | The image models have no free tier. Each project needs a billing account with a prepaid Gemini balance. | read in docs (2026-12-04) |
 | C2 | The Google Cloud Welcome credit and free-trial credit cannot pay for Gemini API usage. Only some other credits can, after a Prepay balance exists. | read in docs (2026-12-04) |
-| C3 | The credit that comes with the event ticket may or may not be one of those eligible credits. | assumed |
+| C3 | The event gives each attendee a GCP credit. The ticket listing says "Cloud Credits". | read online (2026-12-04) |
+| C5 | That GCP credit pays for Gemini API image output. | assumed |
 | C4 | Output carries a SynthID watermark. | read in docs (2026-12-04) |
 
 ## 9. Success metrics
@@ -98,5 +99,5 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|
-| Q1 | Which credit type comes with the DevFest ticket, and is it eligible for the Gemini API? | Organizer | open |
-| Q2 | Who pays for renders: attendees who prepay $5, the presenter stack only, or no render at all? | Presenter | open |
+| Q1 | Does the event's GCP credit pay for Gemini API usage, and does it need a prepaid Gemini balance first? | Organizer | open |
+| Q2 | Who pays for renders: each attendee's own credit, the presenter stack only, or no render at all? | Presenter | open |

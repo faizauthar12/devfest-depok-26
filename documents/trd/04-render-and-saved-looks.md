@@ -18,7 +18,7 @@ None. New feature; nothing exists on `master`.
 |---|---|---|
 | F1 | `POST /api/looks` takes the snapshot JPEG, `styleId` and the analysis. It checks consent and the catalog id. | FR-1 |
 | F2 | The first analyse or save records `consentAt`. A call without prior consent is a 403001. | FR-1 |
-| F3 | `POST /api/looks/{id}/render` sends the plain camera frame and the style text to the image model. Default `gemini-3.1-flash-lite-image`; env `IMAGE_MODEL` changes it. The image is read from the response part's `InlineData`; a response with no inline part counts as a refusal. | FR-2 |
+| F3 | `POST /api/looks/{id}/render` sends the plain camera frame and the style text to the image model. Default `gemini-nano-banana-2.1`; env `IMAGE_MODEL` changes it. `gemini-3.1-flash-lite-image` is the cheaper swap. The image is read from the response part's `InlineData`; a response with no inline part counts as a refusal. | FR-2 |
 | F4 | The render counter is a Firestore transaction (`RunTransaction` in `cloud.google.com/go/firestore`; the Admin SDK only hands out that client) on `users/{uid}.renders`. At 3 it returns 429002. | FR-3 |
 | F5 | The counter is taken before the model call. A failed or refused call gives it back and the UI says "Render failed, live preview still works". | FR-4 |
 | F6 | The render is stored as `render.jpg` and `hasRender` is set. A look has at most one render. | FR-5 |
@@ -100,6 +100,6 @@ Nothing has run yet; every check below is planned. SDK call shapes were read in 
 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
-| 1 | Welcome and free-trial credit cannot pay for Gemini API image output. A render needs a prepaid Gemini balance of $5 or more. | read in docs (2026-12-04) | Ask the organizer which credit the ticket includes | Organizer | open |
-| 2 | `gemini-3.1-flash-lite-image` returns an inline image for an edit prompt. | read in docs (2026-12-04) | One real render with a paid key | Presenter | open |
+| 1 | Welcome and free-trial credit cannot pay for Gemini API image output. A render needs a prepaid Gemini balance. | read in docs (2026-12-04) | Run one render on a fresh project that holds the event credit, then read the billing report | Organizer | open |
+| 2 | `gemini-nano-banana-2.1` (GA 2026-10-06) returns an inline image for an edit prompt. It lists the same per-image price as `gemini-3.1-flash-lite-image` and adds better character consistency, which matters for keeping the user's face. `gemini-2.5-flash-image` retires on 2027-03-15 and is not used. | read in docs (2026-12-04) | One real render with a paid key | Presenter | open |
 | 3 | One render per look. A second needs a product decision. | assumed | None, a decision | Presenter | open |

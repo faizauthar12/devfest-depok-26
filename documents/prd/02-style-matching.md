@@ -99,4 +99,4 @@ In scope: this PRD's requirements, built on branch `final`. Out of scope: the no
 | # | Question or assumption | Who decides | Status |
 |---|---|---|---|
 | Q1 | Which reads hair type better, `gemma-4-26b-a4b-it` or `gemma-4-31b-it`? Compare on five faces. | Presenter | open |
-| Q2 | Does an image request to Gemma 4 work today? If not, which model reads the photo? | Presenter | open |
+| Q2 | Does an image request to Gemma 4 work today? If not, `gemini-3.5-flash-lite` reads the photo and Gemma stays in the story as a one-variable swap. Confirm after one real call. | Presenter | open |

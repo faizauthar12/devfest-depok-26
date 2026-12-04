@@ -57,7 +57,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | FR-1 | A published checklist covers project, billing, credits and Cloud Shell. The presenter explains the credit claim. | Must (proposed) | Given the checklist, when an attendee follows it, then their project has billing linked and credits claimed before the session. |
 | FR-2 | Deploy is `terraform apply`, `./secrets.sh`, `gcloud builds submit`, one console click, open the URL. | Must (proposed) | Given a fresh project, when the deploy steps run in order, then the web URL answers and sign-in works. |
 | FR-3 | A presenter stack from the same Terraform is the fallback. | Must (proposed) | Given the presenter project, then the same Terraform and `cloudbuild.yaml` produce the fallback stack. |
-| FR-4 | Each stack caps spend: 3 renders per user, 2 instances per service, a budget alert of $5. | Must (proposed) | Given a deployed stack, then `max_instances` is 2 on both services and a $5 budget alert exists. |
+| FR-4 | Each stack caps spend: 3 renders per user, 2 instances per service, a budget alert. | Must (proposed) | Given a deployed stack, then `max_instances` is 2 on both services and a budget alert exists. |
 | FR-5 | The README ends with `terraform destroy`. | Must (proposed) | Given the README, then its last section is `terraform destroy`. |
 
 ### Non-functional
@@ -73,7 +73,7 @@ IDs are permanent. Priorities are proposed; the presenter has not confirmed them
 | C1 | Cloud Build quotas are per project, so 100 builds do not collide. | assumed |
 | C2 | Builds start before the demo block. | assumed |
 | C3 | The presenter rehearses once on a fresh project. | assumed |
-| C4 | The Google Cloud Welcome credit cannot pay for Gemini API usage, so a render needs a prepaid Gemini balance. | read in docs (2026-12-04) |
+| C4 | A render needs a prepaid Gemini balance; the Welcome credit alone cannot pay for Gemini API usage. | read in docs (2026-12-04) |
 
 ## 9. Success metrics
 

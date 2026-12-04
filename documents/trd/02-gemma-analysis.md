@@ -20,7 +20,7 @@ None. New feature; nothing exists on `master`.
 | F2 | The JPEG magic bytes are checked. A body over 1 MB is refused before it is read in full. | FR-2 |
 | F3 | Measurement ratios are range-checked. Out of range is a 400. | FR-2 |
 | F4 | The prompt lists only catalog styles allowed by the filter: id, name, suited face shapes and hair types. | FR-3 |
-| F5 | The model is `gemma-4-26b-a4b-it` by default. Env `GEMMA_MODEL` changes it. The client is `google.golang.org/genai` with `BackendGeminiAPI` and the key from the secret env var. The older `github.com/google/generative-ai-go` is deprecated and not used. | FR-4 |
+| F5 | The model comes from env `ANALYZE_MODEL`. It is `gemma-4-26b-a4b-it` if the rehearsal image call passes (open item 1), otherwise `gemini-3.5-flash-lite`. The choice is recorded in section 8. The client is `google.golang.org/genai` with `BackendGeminiAPI` and the key from the secret env var. The older `github.com/google/generative-ai-go` is deprecated and not used. | FR-4 |
 | F6 | The prompt asks for JSON only and sets `ResponseMIMEType: application/json`; `ResponseSchema` is added only if `gemma-4-*` accepts it. The service parses the text, checks every enum and drops style ids not in the filtered catalog. | FR-4, FR-5 |
 | F7 | Zero valid picks or unparseable output triggers one retry. A second failure is a 502. | FR-5 |
 | F8 | At most 3 picks return, ranked, each with a reason of 200 characters or less. | FR-4 |
@@ -105,7 +105,7 @@ Nothing has run yet; every check below is planned. SDK call shapes were read in 
 | # | Item | Evidence | Check by | Who decides | Status |
 |---|---|---|---|---|---|
 | 1 | `gemma-4-26b-a4b-it` and `gemma-4-31b-it` accept an image on the Gemini API. Forum reports say image requests returned 400 INVALID_ARGUMENT from 2026-11-01, with no fix found. | read in docs (2026-12-04), conflicts with a forum thread | One real call with a key and a small JPEG | Presenter | open |
-| 2 | If Gemma rejects images, another model must read the photo, such as `gemini-3.1-flash-lite`, which is on the free tier. | read online (2026-12-04) | One real call to that model | Presenter | open |
+| 2 | Fallback if Gemma rejects images: `gemini-3.5-flash-lite`. It is GA, free tier, reads images and supports structured output. `gemini-3.1-flash-lite` shuts down 2027-05-07 and `gemini-2.5-flash` routes to `gemini-3.5-flash-lite` from 2026-12-01, so those are not used. | read in docs (2026-12-04) | One real call to `gemini-3.5-flash-lite` with a small JPEG | Presenter | open |
 | 3 | Structured output lists Gemma 4 26B A4B IT in the Vertex docs. The Gemini API page for Gemma does not say. JSON mode without a schema is only a strong hint, so Go validation and one retry stay. | read in docs (2026-12-04) | One real call with `ResponseSchema` set | Presenter | open |
 | 4 | Gemma 4 on the Gemini API is free tier only, so Google may use the photo to improve its products (PRD-03 C4). | read in docs (2026-12-04) | None, an accepted cost; the consent line says it | Presenter | open |
 | 5 | The rate limit resets on restart. Accepted for a workshop. | assumed | None, a decision | Presenter | open |
