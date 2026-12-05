@@ -4,6 +4,20 @@ Browser camera app that overlays hairstyles on your face. Gemma 4 reads the face
 
 Design lives in [documents/](documents/README.md); diagrams in [architecture](documents/architecture.md). This branch (`master`) holds the documents and a scaffold only. The finished system is on `final`.
 
+## Agent setup
+
+The workshop builds `final` from this scaffold with a coding agent. Install these once. `AGENTS.md` already tells the agent to use Context7 and Ponytail.
+
+| Tool | What it does | Install |
+|---|---|---|
+| [mattpocock/skills](https://github.com/mattpocock/skills/tree/main) | Grilling, specs, TDD, bug diagnosis | `npx skills@latest add mattpocock/skills`, then run `/setup-matt-pocock-skills` in the repo |
+| [ponytail](https://github.com/dietrichgebert/ponytail) | Smallest complete change, no extra code | Claude Code: `/plugin marketplace add DietrichGebert/ponytail`, then `/plugin install ponytail@ponytail` |
+| [anti-slop](https://github.com/miqdadbadjuber/anti-slop) | Filters generic UI, copy and comments | `npx antislop-ai` |
+| [humanizer](https://github.com/blader/humanizer) | Removes AI tells from prose | `npx skills add blader/humanizer --global --agent '*'` |
+| [Context7](https://context7.com/) (MCP) | Current library docs in the agent's context | `npx ctx7 setup`, or add the MCP server `https://mcp.context7.com/mcp` by hand |
+
+Each repo lists the command for other agents (Codex, Gemini CLI, Cursor). A free Context7 API key raises the rate limit; keep it out of the repo.
+
 ## Before the workshop
 
 Do these once, on your own Google account, before the event. Link billing to your GCP project first.
