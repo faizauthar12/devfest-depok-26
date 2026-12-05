@@ -4,6 +4,8 @@ Browser camera app that overlays hairstyles on your face. Gemma 4 reads the face
 
 Design lives in [documents/](documents/README.md); diagrams in [architecture](documents/architecture.md). This branch (`master`) holds the documents and a scaffold only. The finished system is on `final`.
 
+Slides: [Building a production app with one engineer and a handful of agents](https://docs.google.com/presentation/d/1eNwVpe8kkqjSMf3ashXmmEP3JYmXa3EVKtNTFwRtV4w/edit?usp=sharing).
+
 ## Agent setup
 
 The workshop builds `final` from this scaffold with a coding agent. Install these once. `AGENTS.md` already tells the agent to use Context7 and Ponytail.
